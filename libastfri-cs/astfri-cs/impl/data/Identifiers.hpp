@@ -15,7 +15,7 @@ namespace astfri::csharp {
  * delegate call, etc.
  */
 struct InvocationId {
-    std::string name;
+    std::string_view name;
     size_t paramCount{0};
 };
 
@@ -23,7 +23,7 @@ struct InvocationId {
  * @brief Identifier for method definitions
  */
 struct MethodId {
-    std::string name;
+    std::string_view name;
     size_t paramCount{0};
     bool isStatic;
 

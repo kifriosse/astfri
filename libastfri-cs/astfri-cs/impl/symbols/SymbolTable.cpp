@@ -22,7 +22,7 @@ void SymbolTable::add_glob_static_using(const TypeBinding& type) {
     globStaticUsings_.push_back(type);
 }
 
-void SymbolTable::add_glob_alias(std::string name, Alias alias) {
+void SymbolTable::add_glob_alias(std::string name, Alias&& alias) {
     globAliases_.try_emplace(std::move(name), std::move(alias));
 }
 

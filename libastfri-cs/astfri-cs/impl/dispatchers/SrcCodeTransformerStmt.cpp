@@ -108,7 +108,6 @@ Stmt* SrcCodeTransformer::visit_for_loop(SrcCodeTransformer* self, const TSNode&
 }
 
 Stmt* SrcCodeTransformer::visit_for_each(SrcCodeTransformer* self, const TSNode& node) {
-    self->semContext_.enter_scope();
     const TSNode nType  = util::child_by_field_name(node, "type");
     const TSNode hLeft  = util::child_by_field_name(node, "left");
     const TSNode nRight = util::child_by_field_name(node, "right");
@@ -118,8 +117,9 @@ Stmt* SrcCodeTransformer::visit_for_each(SrcCodeTransformer* self, const TSNode&
         // todo handle deconstruction syntax
         return stmtFact_.mk_unknown();
     }
+    self->semContext_.enter_scope();
 
-    std::string name        = util::extract_text(hLeft, self->src_str());
+    std::string name        = util::extract_text_str(hLeft, self->src_str());
     const ExprMapper mRight = mapManager_.get_expr_mapper(nRight);
     const StmtMapper mBody  = mapManager_.get_stmt_mapper(nBody);
     const TypeMapper th     = mapManager_.get_type_mapper(nType);
@@ -190,7 +190,7 @@ Stmt* SrcCodeTransformer::visit_try(SrcCodeTransformer* self, const TSNode& node
             return;
 
         const StmtMapper mCurrent = mapManager_.get_stmt_mapper(current);
-        Stmt* currentStmt = mCurrent(self, current);
+        Stmt* currentStmt         = mCurrent(self, current);
         if (is<CompoundStmt>(currentStmt))
             finally = currentStmt;
         else if (auto* catchStmt = as<CatchStmt>(currentStmt))
@@ -237,7 +237,7 @@ Stmt* SrcCodeTransformer::visit_catch_decl(SrcCodeTransformer* self, const TSNod
     const TypeMapper tm = mapManager_.get_type_mapper(nType);
     Type* type          = tm(&self->typeTrs_, nType);
     std::string name
-        = ts_node_is_null(nName) ? std::string{} : util::extract_text(nName, self->src_str());
+        = ts_node_is_null(nName) ? std::string{} : util::extract_text_str(nName, self->src_str());
     return stmtFact_.mk_local_var_def(std::move(name), type, nullptr);
 }
 

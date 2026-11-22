@@ -34,8 +34,8 @@ TranslationUnit SrcCodeTransformer::visit_comp_unit() {
 
             currentSrc_ = src;
             typeTrs_.set_current_src(src);
-            StmtMapper mStmt = mapManager_.get_stmt_mapper(node);
-            Stmt* stmt       = mStmt(this, node);
+            const StmtMapper mStmt = mapManager_.get_stmt_mapper(node);
+            Stmt* stmt             = mStmt(this, node);
             if (added)
                 continue;
 

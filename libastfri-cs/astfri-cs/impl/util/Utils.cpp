@@ -119,22 +119,30 @@ std::string escape_string(const std::string_view str, const bool isVerbatim) {
 }
 
 std::optional<TypeKind> get_type_kind(const std::string_view typeKind) {
-    using enum TypeKind;
     static const std::unordered_map<std::string_view, TypeKind> typeKindMap = {
-        {"Class",        Class    },
-        {"Struct",       Class    },
-        {"RecordStruct", Record   },
-        {"RecordClass",  Record   },
-        {"Interface",    Interface},
-        {"Enum",         Enum     },
-        {"Delegate",     Delegate },
-        {"Primitive",    Primitive}
+        {"Class",        TypeKind::Class    },
+        {"Struct",       TypeKind::Class    },
+        {"RecordStruct", TypeKind::Record   },
+        {"RecordClass",  TypeKind::Record   },
+        {"Interface",    TypeKind::Interface},
+        {"Enum",         TypeKind::Enum     },
+        {"Delegate",     TypeKind::Delegate },
+        {"Primitive",    TypeKind::Primitive}
     };
     const auto it = typeKindMap.find(typeKind);
     if (it != typeKindMap.end())
         return it->second;
 
     return {};
+}
+
+std::vector<std::string> to_strings(const std::vector<std::string_view>& views) {
+    std::vector<std::string> out;
+    out.reserve(views.size());
+    for (std::string_view sv : views) {
+        out.emplace_back(sv);
+    }
+    return out;
 }
 
 } // namespace astfri::csharp::util

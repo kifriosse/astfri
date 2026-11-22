@@ -63,7 +63,7 @@ using Alias = std::variant<std::string, ScopeNode*>;
  */
 class Nms {
 private:
-    std::string name_{};
+    std::string_view name_{};
     std::unordered_map<SourceFile*, std::vector<TypeBinding>> staticUsings_{};
     IdentifierMap<std::unordered_map<SourceFile*, Alias>> aliases_{};
 
@@ -72,7 +72,7 @@ public:
      * @brief Constructor of Nms
      * @param name name of the namespace
      */
-    explicit Nms(std::string name);
+    explicit Nms(std::string_view name);
 
     /**
      * @brief Adds local static using directive into a namespace.
@@ -106,7 +106,7 @@ public:
      * defined in a this namespace for a given source file
      */
     std::span<const TypeBinding> get_static_usings(SourceFile* src) const;
-    const std::string& get_name() const;
+    std::string_view get_name() const;
 };
 
 /**
@@ -146,7 +146,7 @@ public:
 
     ScopeNode* parent() const;
     ScopeNode* find_child(std::string_view childName) const;
-    ScopeNode* add_child(std::string name, NodeData content);
+    ScopeNode* add_child(std::string_view name, NodeData content);
 
     /**
      * @brief Checks if node contains data of type \c T and returns pointer to

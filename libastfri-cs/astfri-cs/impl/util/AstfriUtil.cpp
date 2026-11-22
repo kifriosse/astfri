@@ -39,7 +39,7 @@ Scope mk_scope(const TSNode& node, const SourceFile& currentSrc) {
         case NodeType::InterfaceDecl:
         case NodeType::RecordDecl: {
             const TSNode nName = child_by_field_name(nCurrent, "name");
-            std::string name   = extract_text(nName, currentSrc.srcStr);
+            std::string name   = extract_text_str(nName, currentSrc.srcStr);
             qualifs.push_front(std::move(name));
             break;
         }
@@ -58,9 +58,9 @@ Scope mk_scope(const TSNode& node, const SourceFile& currentSrc) {
             break;
         }
         case NodeType::NamespaceDecl: {
-            foundNms               = true;
-            const TSNode nName     = child_by_field_name(nCurrent, "name");
-            const std::string name = extract_text(nName, currentSrc.srcStr);
+            foundNms                    = true;
+            const TSNode nName          = child_by_field_name(nCurrent, "name");
+            const std::string_view name = extract_text(nName, currentSrc.srcStr);
             split_namespace(qualifs, name);
             break;
         }
@@ -76,24 +76,7 @@ Scope mk_scope(const TSNode& node, const SourceFile& currentSrc) {
 }
 
 Scope mk_scope(const std::string_view qualifier) {
-    Scope scope;
-    auto current     = qualifier.begin();
-    auto sliceBegin  = current;
-    const auto itEnd = qualifier.end();
-
-    while (current != itEnd) {
-        if (*current == '.') {
-            scope.names.emplace_back(sliceBegin, current);
-            sliceBegin = current + 1;
-        }
-        ++current;
-    }
-
-    if (sliceBegin != itEnd) {
-        scope.names.emplace_back(sliceBegin, current);
-    }
-
-    return scope;
+    return Scope(to_strings(split_nms_qualif(qualifier)));
 }
 
 Scope mk_scope(ScopeNode* start, const SourceFile& currentSrc) {
@@ -125,6 +108,27 @@ Scope mk_scope(ScopeNode* start, const SourceFile& currentSrc) {
     };
 }
 
+std::vector<std::string_view> split_nms_qualif(const std::string_view qualifier) {
+    std::vector<std::string_view> scope;
+    auto current     = qualifier.begin();
+    auto sliceBegin  = current;
+    const auto itEnd = qualifier.end();
+
+    while (current != itEnd) {
+        if (*current == '.') {
+            scope.emplace_back(sliceBegin, current);
+            sliceBegin = current + 1;
+        }
+        ++current;
+    }
+
+    if (sliceBegin != itEnd) {
+        scope.emplace_back(sliceBegin, current);
+    }
+
+    return scope;
+}
+
 ParamVarDefStmt* mk_param_def(
     const TSNode& node,
     const std::string_view src,
@@ -136,7 +140,8 @@ ParamVarDefStmt* mk_param_def(
     const CSModifiers paramMod = CSModifiers::parse_param_modifs(node, src);
     Type* tParam               = paramMod.get_indirection_type(th(&typeTrs, nType));
 
-    return StmtFactory::get_instance().mk_param_var_def(extract_text(nName, src), tParam, nullptr);
+    return StmtFactory::get_instance()
+        .mk_param_var_def(extract_text_str(nName, src), tParam, nullptr);
 }
 
 ParamSignature discover_params(
@@ -154,7 +159,7 @@ ParamSignature discover_params(
         paramsMeta.emplace_back(paramDef, current, ts_node_next_named_sibling(nName));
     };
     process_param_list(node, collector);
-    return {std::move(params), std::move(paramsMeta)};
+    return {.defs = std::move(params), .metadata = std::move(paramsMeta)};
 }
 
 FuncMetadata make_func_metadata(
@@ -165,14 +170,15 @@ FuncMetadata make_func_metadata(
     const TSNode nName        = child_by_field_name(node, "name");
     const TSNode nRet         = child_by_field_name(node, "type");
     const TSNode nParams      = child_by_field_name(node, "parameters");
-    std::string name          = extract_text(nName, src);
     const TypeMapper th       = mapManager.get_type_mapper(nRet);
     Type* retType             = th(&typeTrs, nRet);
     auto [params, paramsMeta] = discover_params(nParams, src, typeTrs);
+    FunctionDefStmt* def
+        = StmtFactory::get_instance()
+              .mk_function_def(extract_text_str(nName, src), std::move(params), retType, nullptr);
     return FuncMetadata{
         .params  = std::move(paramsMeta),
-        .funcDef = StmtFactory::get_instance()
-                       .mk_function_def(std::move(name), std::move(params), retType, nullptr),
+        .funcDef = def,
         .nFunc   = node,
     };
 }
@@ -183,14 +189,14 @@ std::vector<GenericParam*> mk_generic_params(const TSNode& node, const std::stri
     auto processGenericParam = [&](const TSNode& current) -> void {
         // todo temporary solution
         const TSNode nName     = child_by_field_name(current, "name");
-        GenericParam* genParam = stmtFact.mk_generic_param({}, extract_text(nName, src));
+        GenericParam* genParam = stmtFact.mk_generic_param({}, extract_text_str(nName, src));
         tparams.push_back(genParam);
     };
     for_each_child_node(node, processGenericParam);
     return tparams;
 }
 
-ClassType* get_base(ClassType* subType) {
+ClassType* get_base(const ClassType* subType) {
     if (! subType)
         return nullptr;
 

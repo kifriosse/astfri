@@ -134,22 +134,31 @@ public:
 
     StmtMapper get_stmt_mapper(const TSNode& node) const;
     StmtMapper get_stmt_mapper(NodeType nodeType) const;
+
     ExprMapper get_expr_mapper(const TSNode& node) const;
     ExprMapper get_expr_mapper(NodeType nodeType) const;
+
     TypeMapper get_type_mapper(const TSNode& node) const;
     TypeMapper get_type_mapper(NodeType nodeType) const;
+
     TypeCollector get_type_collector(const TSNode& node) const;
     TypeCollector get_type_collector(NodeType nodeType) const;
+
     MemberCollector get_symb_collector(const TSNode& node) const;
     MemberCollector get_symb_collector(NodeType nodeType) const;
+
     std::optional<UnaryOpType> get_prefix_unary_op(const TSNode& op) const;
     std::optional<BinOpType> get_bin_op(const TSNode& op) const;
+
     Type* get_primitive_type(std::string_view nodeType) const;
+
     CSModifier get_modifier(const TSNode& node, std::string_view src) const;
     CSModifier get_modifier(std::string_view modifs) const;
+
     bool is_expr(const TSNode& node) const;
     bool is_stmt(const TSNode& node) const;
     bool is_a(const TSNode& node, NodeType type) const;
+
     NodeType get_node_type(const TSNode& node) const;
     TSSymbol get_symbol(NodeType type) const;
 

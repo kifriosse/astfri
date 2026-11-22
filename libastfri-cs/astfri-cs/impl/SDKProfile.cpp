@@ -23,28 +23,26 @@ std::string_view sdk_profile_to_string(SDKProfile s) {
     }
 }
 
-SDKProfile sdk_profile_from_string(std::string_view sStr) {
+SDKProfile sdk_profile_from_string(const std::string_view sStr) {
     if (sStr == "Core") {
         return SDKProfile::Core;
     }
-    else if (sStr == "None") {
+    if (sStr == "None") {
         return SDKProfile::None;
     }
-    else if (sStr == "Web") {
+    if (sStr == "Web") {
         return SDKProfile::Web;
     }
-    else if (sStr == "WinForms") {
+    if (sStr == "WinForms") {
         return SDKProfile::WinForms;
     }
-    else if (sStr == "Worker") {
+    if (sStr == "Worker") {
         return SDKProfile::Worker;
     }
-    else if (sStr == "WPF") {
+    if (sStr == "WPF") {
         return SDKProfile::WPF;
     }
-    else {
-        throw std::runtime_error("Invalid enum string value in `sdk_profile_from_string`.");
-    }
+    throw std::runtime_error("Invalid enum string value in `sdk_profile_from_string`.");
 }
 
 } // namespace astfri::csharp

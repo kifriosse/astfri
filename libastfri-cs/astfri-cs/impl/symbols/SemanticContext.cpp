@@ -211,7 +211,7 @@ MemberVarMetadata* SemanticContext::find_memb_var(
 }
 
 InvocationType SemanticContext::find_invoc_type(
-    InvocationId id,
+    const InvocationId& id,
     access::Qualifier quelifier
 ) const {
     // todo static variables
@@ -223,16 +223,16 @@ InvocationType SemanticContext::find_invoc_type(
         return InvocationType::Delegate;
     }
 
+    MethodId methodId{
+        .name       = id.name,
+        .paramCount = id.paramCount,
+        .isStatic   = false
+    };
+
     util::Overloaded overloaded{
         [&](const access::None&) -> InvocationType {
             if ([[maybe_unused]] const FuncMetadata* metadata = find_func(id.name))
                 return InvocationType::LocalFunc;
-
-            MethodId methodId{
-                .name       = std::move(id.name),
-                .paramCount = id.paramCount,
-                .isStatic   = false
-            };
 
             const auto currentType = this->current_type();
             if ([[maybe_unused]] const MethodMetadata* metadata
@@ -250,11 +250,6 @@ InvocationType SemanticContext::find_invoc_type(
         },
         [&](const access::Instance&) -> InvocationType {
             const auto currentType = this->current_type();
-            const MethodId methodId{
-                .name       = std::move(id.name),
-                .paramCount = id.paramCount,
-                .isStatic   = false
-            };
 
             if ([[maybe_unused]] const MethodMetadata* metadata
                 = find_method(methodId, currentType->type)) {
@@ -264,11 +259,6 @@ InvocationType SemanticContext::find_invoc_type(
             return InvocationType::Unknown;
         },
         [&](const access::Static& staticMemb) -> InvocationType {
-            const MethodId methodId{
-                .name       = std::move(id.name),
-                .paramCount = id.paramCount,
-                .isStatic   = false
-            };
             if ([[maybe_unused]] const MethodMetadata* metadata
                 = find_method(methodId, staticMemb.owner))
                 return InvocationType::StaticMethod;
@@ -276,11 +266,7 @@ InvocationType SemanticContext::find_invoc_type(
             return InvocationType::Unknown;
         },
         [&](const access::Base& base) -> InvocationType {
-            const MethodId methodId{
-                .name       = std::move(id.name),
-                .paramCount = id.paramCount,
-                .isStatic   = true
-            };
+            methodId.isStatic = true;
             if ([[maybe_unused]] const MethodMetadata* metadata
                 = find_method(methodId, base.parent)) {
                 return InvocationType::Method;

@@ -38,9 +38,17 @@ TSSymbol symbol_for_name(std::string_view name, bool named);
  * code
  * @param node TSNode to extract text from
  * @param src original source code string
- * @return extracted text from node
+ * @return extracted text from node as string_view
  */
-std::string extract_text(const TSNode& node, std::string_view src);
+std::string_view extract_text(const TSNode& node, std::string_view src);
+
+/**
+ * @brief Extracts the text corresponding to the given TSNode from the source code
+ * @param node TSNode to extract text from
+ * @param src original source code string
+ * @return extracted text from node as new allocated string
+ */
+std::string extract_text_str(const TSNode& node, std::string_view src);
 
 /**
  * @brief Prints the types of child nodes of the given TSNode to standard

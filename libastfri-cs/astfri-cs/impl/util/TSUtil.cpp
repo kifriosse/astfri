@@ -25,13 +25,17 @@ TSSymbol symbol_for_name(const std::string_view name, const bool named) {
     return ts_language_symbol_for_name(lang, name.data(), name.length(), named);
 }
 
-std::string extract_text(const TSNode& node, const std::string_view src) {
+std::string_view extract_text(const TSNode& node, const std::string_view src) {
     if (! ts_node_is_null(node)) {
         const size_t from = ts_node_start_byte(node);
         const size_t to   = ts_node_end_byte(node);
         return {src.data() + from, to - from};
     }
     return {};
+}
+
+std::string extract_text_str(const TSNode& node, const std::string_view src) {
+    return std::string{extract_text(node, src)};
 }
 
 void print_child_nodes_types(const TSNode& node, const bool named) {
@@ -45,8 +49,8 @@ void print_child_nodes_types(const TSNode& node, const bool named) {
 void print_child_nodes_types(const TSNode& node, const std::string_view src, const bool named) {
     size_t i     = 0;
     auto process = [&src, &i](const TSNode& child) -> void {
-        const std::string type = ts_node_type(child);
-        const std::string text = extract_text(child, src);
+        const std::string_view type = ts_node_type(child);
+        const std::string_view text = extract_text(child, src);
         std::cout << "Child " << ++i << " type: \'" << type << "\' text: \"" << text << "\""
                   << '\n';
     };

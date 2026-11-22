@@ -31,7 +31,7 @@ Stmt* SrcCodeTransformer::visit_var_def_stmt(const TSNode& node, const util::Var
             const TSNode nVarDecltotr = match.captures[i].node;
             TSNode n_varName          = ts_node_named_child(nVarDecltotr, 0);
             TSNode nInit              = ts_node_named_child(nVarDecltotr, 1);
-            std::string name          = util::extract_text(n_varName, src_str());
+            std::string_view name     = util::extract_text(n_varName, src_str());
             Expr* init                = nullptr;
             if (! ts_node_is_null(nInit)) {
                 const ExprMapper mInit = mapManager_.get_expr_mapper(nInit);
@@ -50,12 +50,12 @@ Stmt* SrcCodeTransformer::visit_var_def_stmt(const TSNode& node, const util::Var
             }
             case util::VarDefType::Local:
                 // todo handle const
-                varDef = stmtFact_.mk_local_var_def(std::move(name), type, init);
+                varDef = stmtFact_.mk_local_var_def(std::string(name), type, init);
                 semContext_.reg_local_var(as<LocalVarDefStmt>(varDef));
                 break;
             case util::VarDefType::Global:
                 // todo handle const
-                varDef = stmtFact_.mk_global_var_def(std::move(name), type, init);
+                varDef = stmtFact_.mk_global_var_def(std::string(name), type, init);
                 break;
             }
 
@@ -151,7 +151,7 @@ std::vector<ParamVarDefStmt*> SrcCodeTransformer::make_param_list(
         const TSNode nName  = util::child_by_field_name(current, "name");
         const TSNode nType  = util::child_by_field_name(current, "type");
         const TSNode nInit  = ts_node_next_named_sibling(nName);
-        std::string name    = util::extract_text(nName, src_str());
+        std::string name    = util::extract_text_str(nName, src_str());
         const TypeMapper tm = mapManager_.get_type_mapper(nType);
         Type* type          = tm(&typeTrs_, nType);
         Expr* init          = nullptr;
@@ -188,9 +188,9 @@ Stmt* SrcCodeTransformer::visit_for_init_var_def(const TSNode& node) {
             const TSNode nDecltor   = match.captures[i].node;
             TSNode nName            = ts_node_named_child(nDecltor, 0);
             TSNode nRight           = ts_node_named_child(nDecltor, 1);
-            ExprMapper mRight       = mapManager_.get_expr_mapper(nRight);
+            const ExprMapper mRight = mapManager_.get_expr_mapper(nRight);
             LocalVarDefStmt* varDef = stmtFact_.mk_local_var_def(
-                util::extract_text(nName, src_str()),
+                util::extract_text_str(nName, src_str()),
                 tm(&typeTrs_, nType),
                 mRight(this, nRight)
             );

@@ -57,6 +57,8 @@ std::string escape_string(std::string_view str, bool isVerbatim);
  */
 std::optional<TypeKind> get_type_kind(std::string_view typeKind);
 
+std::vector<std::string> to_strings(const std::vector<std::string_view>& views);
+
 } // namespace astfri::csharp::util
 
 #endif // CSHARP_UTILS_HPP

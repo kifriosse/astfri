@@ -32,8 +32,8 @@ void TypeTranslator::set_current_namespace(ScopeNode* node) {
 }
 
 Type* TypeTranslator::visit_predefined(TypeTranslator* self, const TSNode& node) {
-    const std::string name = util::extract_text(node, self->src_str());
-    const auto result      = mapManager_.get_primitive_type(name);
+    const std::string_view name = util::extract_text(node, self->src_str());
+    const auto result           = mapManager_.get_primitive_type(name);
     return result ? result : typeFact_.mk_unknown();
 }
 
@@ -169,8 +169,8 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
     ScopeNode* entryPoint      = start;
     if (mapManager_.is_a(nCurrent, NodeType::AliasQualifName)) {
         nQualifs.push_back(util::child_by_field_name(nCurrent, "name"));
-        const TSNode nAlias        = util::child_by_field_name(nCurrent, "alias");
-        const std::string aliasStr = util::extract_text(nAlias, srcStr);
+        const TSNode nAlias             = util::child_by_field_name(nCurrent, "alias");
+        const std::string_view aliasStr = util::extract_text(nAlias, srcStr);
         if (aliasStr == "global") {
             entryPoint = symbTree.root();
         }
@@ -192,19 +192,15 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
         nQualifs.push_back(nCurrent);
     }
 
-    const std::string qualifStr = util::extract_text(nQualifs.back(), srcStr);
+    const std::string_view qualifStr = util::extract_text(nQualifs.back(), srcStr);
     nQualifs.pop_back();
-
-    entryPoint             = find_entry_point(qualifStr, searchScope, entryPoint, src());
-
-    ScopeNode* currentNode = entryPoint;
+    ScopeNode* currentNode = find_entry_point(qualifStr, searchScope, entryPoint, src());
     for (auto& nCurrentQualif : std::views::reverse(nQualifs)) {
         if (! currentNode) {
             extMarkNode_.data<ExternalMarker>().qualifName = util::extract_text(nQualif, srcStr);
             return &extMarkNode_;
         }
-        std::string qualifName = util::extract_text(nCurrentQualif, srcStr);
-        currentNode            = currentNode->find_child(qualifName);
+        currentNode = currentNode->find_child(util::extract_text(nCurrentQualif, srcStr));
     }
 
     return currentNode;
@@ -212,9 +208,8 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
 
 TypeBinding* TypeTranslator::get_type(const std::string_view name, const Scope& scope) const {
     const ScopeNode* node = symbTable_.symb_tree().find_node(scope);
-    if (ScopeNode* typeNode = node->find_child(name)) {
+    if (ScopeNode* typeNode = node->find_child(name))
         return typeNode->is_a<TypeBinding>();
-    }
     return nullptr;
 }
 

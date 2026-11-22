@@ -65,7 +65,7 @@ public:
     const FuncMetadata* find_func(std::string_view funcName) const;
     const MethodMetadata* find_method(const MethodId& methodId, ScopedType* owner) const;
     MemberVarMetadata* find_memb_var(std::string_view name, ScopedType* owner) const;
-    InvocationType find_invoc_type(InvocationId id, access::Qualifier quelifier) const;
+    InvocationType find_invoc_type(const InvocationId& id, access::Qualifier quelifier) const;
 };
 
 } // namespace astfri::csharp

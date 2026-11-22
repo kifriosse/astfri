@@ -23,6 +23,9 @@ private:
 
 public:
     Config(const Config& other) = default;
+    Config(Config&& other) noexcept = default;
+    Config& operator=(const Config& other) = default;
+    Config& operator=(Config&& other) noexcept = default;
 
 public:
     static Config create_from_json(const rapidjson::Value& json);

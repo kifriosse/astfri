@@ -44,7 +44,7 @@ const std::unordered_map<SDKProfile, fs::path> profileMap = {
 ASTBuilder::ASTBuilder(astfri::csharp::Config config) :
     m_lang(tree_sitter_c_sharp()),
     m_parser(ts_parser_new()),
-    m_config(config) {
+    m_config(std::move(config)) {
     ts_parser_set_language(m_parser, m_lang);
 }
 
@@ -185,16 +185,15 @@ void ASTBuilder::load_from_stream(std::istream& inputStream, const path& path) {
     );
     Scope fileNms{};
     if (! ts_node_is_null(nNms)) {
-        const TSNode nNmsName       = util::child_by_field_name(nNms, "name");
-        const std::string nmsQualif = util::extract_text(nNmsName, src);
-        fileNms                     = util::mk_scope(nmsQualif);
+        const TSNode nNmsName = util::child_by_field_name(nNms, "name");
+        fileNms               = util::mk_scope(util::extract_text(nNmsName, src));
     }
     m_srcs.emplace_back(std::make_unique<SourceFile>(std::move(src), tree, std::move(fileNms)));
     ts_parser_reset(m_parser);
 }
 
 ASTBuilder ASTBuilder::create(astfri::csharp::Config config) {
-    return ASTBuilder(config);
+    return ASTBuilder(std::move(config));
 }
 
 std::string_view ASTBuilder::version() {

@@ -43,6 +43,9 @@ struct ParamSignature {
  */
 Scope mk_scope(const TSNode& node, const SourceFile& currentSrc);
 
+
+std::vector<std::string_view> split_nms_qualif(std::string_view qualifier);
+
 /**
  * @brief Makes scope from given dot seperated qualifier string
  * @param qualifier string representing the qualifier (qualifiers have to be
@@ -84,7 +87,7 @@ FuncMetadata make_func_metadata(const TSNode& node, std::string_view src, TypeTr
 
 std::vector<GenericParam*> mk_generic_params(const TSNode& node, std::string_view src);
 
-ClassType* get_base(ClassType* subType);
+ClassType* get_base(const ClassType* subType);
 
 } // namespace astfri::csharp::util
 

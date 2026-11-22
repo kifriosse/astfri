@@ -14,8 +14,8 @@ std::string ExternalMarker::take_name() {
     return std::move(qualifName);
 }
 
-Nms::Nms(std::string name) :
-    name_(std::move(name)) {
+Nms::Nms(const std::string_view name) :
+    name_(name) {
 }
 
 void Nms::add_static_using(SourceFile* src, const TypeBinding type) {
@@ -53,7 +53,7 @@ std::span<const TypeBinding> Nms::get_static_usings(SourceFile* src) const {
     return {};
 }
 
-const std::string& Nms::get_name() const {
+std::string_view Nms::get_name() const {
     return name_;
 }
 
@@ -73,8 +73,8 @@ ScopeNode* ScopeNode::find_child(const std::string_view childName) const {
     return it != children_.end() ? it->second.get() : nullptr;
 }
 
-ScopeNode* ScopeNode::add_child(std::string name, NodeData content) {
-    auto [it, inserted] = children_.try_emplace(std::move(name));
+ScopeNode* ScopeNode::add_child(const std::string_view name, NodeData content) {
+    auto [it, inserted] = children_.try_emplace(std::string(name));
     if (inserted) {
         it->second = std::make_unique<ScopeNode>(std::move(content), this);
     }

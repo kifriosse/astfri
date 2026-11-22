@@ -17,12 +17,12 @@
 namespace astfri::csharp {
 
 Stmt* SrcCodeTransformer::visit_class_def(SrcCodeTransformer* self, const TSNode& node) {
-    const std::string_view src  = self->src_str();
-    const TSNode nClassName     = util::child_by_field_name(node, "name");
-    const std::string className = util::extract_text(nClassName, src);
-    const Scope scope           = util::mk_scope(node, *self->src());
-    TypeBinding* tb             = self->typeTrs_.get_type(className, scope);
-    ClassDefStmt* classDef      = as<ClassType>(tb->type)->def;
+    const std::string_view src       = self->src_str();
+    const TSNode nClassName          = util::child_by_field_name(node, "name");
+    const std::string_view className = util::extract_text(nClassName, src);
+    const Scope scope                = util::mk_scope(node, *self->src());
+    TypeBinding* tb                  = self->typeTrs_.get_type(className, scope);
+    ClassDefStmt* classDef           = as<ClassType>(tb->type)->def;
 
     self->semContext_.enter_type(*tb);
 
@@ -63,12 +63,12 @@ Stmt* SrcCodeTransformer::visit_class_def(SrcCodeTransformer* self, const TSNode
 }
 
 Stmt* SrcCodeTransformer::visit_interface_def(SrcCodeTransformer* self, const TSNode& node) {
-    const std::string_view src = self->src_str();
-    const TSNode nIntfName     = util::child_by_field_name(node, "name");
-    const std::string intfName = util::extract_text(nIntfName, src);
-    const Scope scope          = util::mk_scope(node, *self->src());
-    TypeBinding* tb            = self->typeTrs_.get_type(intfName, scope);
-    auto* intfDef              = as<InterfaceType>(tb->type)->def;
+    const std::string_view src      = self->src_str();
+    const TSNode nIntfName          = util::child_by_field_name(node, "name");
+    const std::string_view intfName = util::extract_text(nIntfName, src);
+    const Scope scope               = util::mk_scope(node, *self->src());
+    TypeBinding* tb                 = self->typeTrs_.get_type(intfName, scope);
+    auto* intfDef                   = as<InterfaceType>(tb->type)->def;
 
     self->semContext_.enter_type(*tb);
 
@@ -138,10 +138,6 @@ Stmt* SrcCodeTransformer::visit_param_def(SrcCodeTransformer* self, const TSNode
 }
 
 Stmt* SrcCodeTransformer::visit_constr_def(SrcCodeTransformer* self, const TSNode& node) {
-    self->semContext_.enter_scope();
-    self->semContext_.reg_return(typeFact_.mk_void());
-    ConstructorDefStmt* constrDef = stmtFact_.mk_constructor_def();
-
     const auto currentType        = self->semContext_.current_type();
     if (! currentType)
         return stmtFact_.mk_unknown();
@@ -153,6 +149,9 @@ Stmt* SrcCodeTransformer::visit_constr_def(SrcCodeTransformer* self, const TSNod
     // throw std::logic_error(
     //     "Constructor can only be defined for class type"
     // );
+    self->semContext_.enter_scope();
+    self->semContext_.reg_return(typeFact_.mk_void());
+    ConstructorDefStmt* constrDef = stmtFact_.mk_constructor_def();
 
     const TSNode nParamList  = util::child_by_field_name(node, "parameters");
     const TSNode nBody       = util::child_by_field_name(node, "body");
@@ -189,7 +188,7 @@ Stmt* SrcCodeTransformer::visit_constr_def(SrcCodeTransformer* self, const TSNod
 
 Stmt* SrcCodeTransformer::visit_constr_init(SrcCodeTransformer* self, const TSNode& node) {
     constexpr std::string_view thisInitSw = "this";
-    std::string src                       = util::extract_text(node, self->src_str());
+    std::string_view src                  = util::extract_text(node, self->src_str());
     const auto bracketIt                  = std::ranges::find(src, '(');
     const auto thisIt = std::search(src.begin(), bracketIt, thisInitSw.begin(), thisInitSw.end());
 
@@ -307,7 +306,7 @@ Stmt* SrcCodeTransformer::visit_method_def(SrcCodeTransformer* self, const TSNod
 
 Stmt* SrcCodeTransformer::visit_func_stmt(SrcCodeTransformer* self, const TSNode& node) {
     const TSNode nName           = util::child_by_field_name(node, "name");
-    const std::string name       = util::extract_text(nName, self->src_str());
+    const std::string_view name  = util::extract_text(nName, self->src_str());
     const FuncMetadata* funcMeta = self->semContext_.find_func(name);
     if (! funcMeta)
         return stmtFact_.mk_unknown();

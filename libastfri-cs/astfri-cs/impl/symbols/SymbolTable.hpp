@@ -60,7 +60,7 @@ public:
      * @param name name of alias
      * @param alias alias for type or namespace
      */
-    void add_glob_alias(std::string name, Alias alias);
+    void add_glob_alias(std::string name, Alias&& alias);
     /**
      * @brief Adds type to symbol table and symbol tree and retuns pointer to
      * scope node of added type.

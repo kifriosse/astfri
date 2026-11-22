@@ -40,7 +40,7 @@ class OuterClass
 }
 
         // This referes to OtherInnerClass in OtherOuterClass - it's inhereted from OuterClass
-namespace AnotherNamespace
+namespace AnotherNamespace.AnotherNms
 {
     using OuterAlias = GlobalAlias::SubNamespace;
     using InnerClassAlias = OuterClass.InnerClass;
