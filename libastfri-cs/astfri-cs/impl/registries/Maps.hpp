@@ -39,8 +39,8 @@ public:
     static constexpr TSSymbol INVALID_SYMBOL = UINT16_MAX;
 
 private:
-    std::vector<TSSymbol> symbolMap_;
-    std::vector<NodeType> nodeTypeMap_;
+    std::vector<TSSymbol> m_symbolMap;
+    std::vector<NodeType> m_nodeTypeMap;
 
 public:
     NodeTypes();
@@ -52,11 +52,11 @@ public:
  * @brief Struct holding all mapping to visit functions for tree-sitter nodes.
  */
 struct Mappers {
-    const RegistryMap<StmtMapper> stmts;
-    const RegistryMap<ExprMapper> exprs;
-    const RegistryMap<TypeMapper> types;
-    const RegistryMap<TypeCollector> typeCollectors;
-    const RegistryMap<MemberCollector> symbCollectors;
+    const RegistryMap<StmtMapper> m_stmts;
+    const RegistryMap<ExprMapper> m_exprs;
+    const RegistryMap<TypeMapper> m_types;
+    const RegistryMap<TypeCollector> m_typeCollectors;
+    const RegistryMap<MemberCollector> m_symbCollectors;
     Mappers();
 
 private:
@@ -75,8 +75,8 @@ private:
  * enum
  */
 struct Operations {
-    const RegistryMap<UnaryOpType> prefixUnaryOps;
-    const RegistryMap<BinOpType> binaryOps;
+    const RegistryMap<UnaryOpType> m_prefixUnaryOps;
+    const RegistryMap<BinOpType> m_binaryOps;
     Operations();
 };
 
@@ -85,8 +85,8 @@ struct Operations {
  * AST FRI Type
  */
 struct Types {
-    TypeFactory& typeFact;
-    const RegistryStrViewMap<Type*> types;
+    TypeFactory& m_typeFact;
+    const RegistryStrViewMap<Type*> m_types;
     Types();
 };
 
@@ -95,7 +95,7 @@ struct Types {
  * enum
  */
 struct Modifiers {
-    const RegistryStrViewMap<CSModifier> modifiers;
+    const RegistryStrViewMap<CSModifier> m_modifiers;
     Modifiers();
 };
 
@@ -116,11 +116,11 @@ concept is_valid_factory = requires(Factory f) {
  */
 class MapManager {
 private:
-    const Mappers handlers_;
-    const Modifiers modifiers_;
-    const Operations operations_;
-    const NodeTypes nodeTypes_;
-    const Types types_;
+    const Mappers m_handlers;
+    const Modifiers m_modifiers;
+    const Operations m_operations;
+    const NodeTypes m_nodeTypes;
+    const Types m_types;
 
     MapManager() = default;
 

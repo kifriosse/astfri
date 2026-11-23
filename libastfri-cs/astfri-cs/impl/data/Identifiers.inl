@@ -5,10 +5,10 @@ template<>
 struct std::hash<astfri::csharp::MethodId> {
     using MethodId = astfri::csharp::MethodId;
 
-    size_t operator()(const MethodId& m) const noexcept {
-        size_t seed = std::hash<std::string_view>{}(m.name);
-        astfri::csharp::util::hash_combine(seed, m.paramCount);
-        astfri::csharp::util::hash_combine(seed, m.isStatic);
+    size_t operator()(const MethodId& id) const noexcept {
+        size_t seed = std::hash<std::string_view>{}(id.m_name);
+        astfri::csharp::util::hash_combine(seed, id.m_paramCount);
+        astfri::csharp::util::hash_combine(seed, id.m_isStatic);
         return seed;
     }
 };

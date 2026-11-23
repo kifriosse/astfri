@@ -69,7 +69,7 @@ std::string remove_comments(
             const TSNode node = match.captures[id].node;
             if (ts_node_is_error(node) || ts_node_is_missing(node)) {
                 if (! hasErr) {
-                    std::cerr << "Source code " << std::filesystem::weakly_canonical(path)
+                    std::cerr << "Source code " << weakly_canonical(path)
                               << " contains syntax errors:\n";
                     hasErr = true;
                 }
@@ -101,13 +101,13 @@ std::string remove_comments(
     return src;
 }
 
-bool has_variadic_param(const TSNode& node, TSNode* nType) {
-    const TSNode l_nType = child_by_field_name(node, "type");
-    if (nType && ! ts_node_is_null(l_nType))
-        *nType = l_nType;
+bool has_variadic_param(const TSNode& node, TSNode* nOutType) {
+    const TSNode nType = child_by_field_name(node, "type");
+    if (nOutType && ! ts_node_is_null(nType))
+        *nOutType = nType;
 
     const TSNode nName = child_by_field_name(node, "name");
-    return ! ts_node_is_null(l_nType) && ! ts_node_is_null(nName);
+    return ! ts_node_is_null(nType) && ! ts_node_is_null(nName);
 }
 
 bool is_anonymous_lambda(const TSNode& node, TSNode* lambda, TSNode* delegate) {

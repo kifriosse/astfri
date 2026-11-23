@@ -13,7 +13,7 @@ namespace astfri::csharp {
 
 struct Config {
     SDKProfile profile = SDKProfile::None;
-    std::vector<std::filesystem::path> externalTypeSources{};
+    std::vector<std::filesystem::path> m_externalTypeSources{};
 
 private:
     Config() = default;
@@ -22,9 +22,9 @@ private:
     Config(int argc, char* argv[]);
 
 public:
-    Config(const Config& other) = default;
-    Config(Config&& other) noexcept = default;
-    Config& operator=(const Config& other) = default;
+    Config(const Config& other)                = default;
+    Config(Config&& other) noexcept            = default;
+    Config& operator=(const Config& other)     = default;
     Config& operator=(Config&& other) noexcept = default;
 
 public:

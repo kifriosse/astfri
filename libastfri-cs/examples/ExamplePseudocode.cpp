@@ -12,7 +12,7 @@ int main(int argc, char *argv[]) {
     }
 
     auto astBuilder = astfri::csharp::ASTBuilder::create(astfri::csharp::Config::create_default());
-    astfri::TranslationUnit ast = astBuilder.load_project(argv[1])[0];
+    const astfri::TranslationUnit ast = astBuilder.load_project(argv[1])[0];
 
     astfri::text::TextLibManager manager;
     manager.process_and_export_ast(ast, &std::cout);

@@ -29,8 +29,8 @@ namespace astfri::csharp::util {
  * metadata.
  */
 struct ParamSignature {
-    std::vector<ParamVarDefStmt*> defs;
-    std::vector<ParamMetadata> metadata;
+    std::vector<ParamVarDefStmt*> m_defs;
+    std::vector<ParamMetadata> m_metadata;
 };
 
 /**
@@ -42,7 +42,6 @@ struct ParamSignature {
  * @return scope in which the node is located.
  */
 Scope mk_scope(const TSNode& node, const SourceFile& currentSrc);
-
 
 std::vector<std::string_view> split_nms_qualif(std::string_view qualifier);
 

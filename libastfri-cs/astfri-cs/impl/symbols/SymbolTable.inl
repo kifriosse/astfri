@@ -8,7 +8,7 @@ inline auto SymbolTable::get_type_metadata() {
 
     auto filter    = [](const TypeMetadata* metadata) -> bool { return metadata != nullptr; };
 
-    return types_ | std::views::transform(transform) | std::views::filter(filter);
+    return m_types | std::views::transform(transform) | std::views::filter(filter);
 }
 
 } // namespace astfri::csharp

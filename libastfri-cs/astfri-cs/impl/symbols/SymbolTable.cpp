@@ -7,59 +7,59 @@
 namespace astfri::csharp {
 
 SymbolTable::SymbolTable(std::vector<ScopeNode*> implicitUsings) :
-    globUsings_(std::move(implicitUsings)) {
+    m_globUsings(std::move(implicitUsings)) {
 }
 
 const SymbolTree& SymbolTable::symb_tree() {
-    return symbTree_;
+    return m_symbTree;
 }
 
 void SymbolTable::add_glob_using(ScopeNode* node) {
-    globUsings_.push_back(node);
+    m_globUsings.push_back(node);
 }
 
 void SymbolTable::add_glob_static_using(const TypeBinding& type) {
-    globStaticUsings_.push_back(type);
+    m_globStaticUsings.push_back(type);
 }
 
 void SymbolTable::add_glob_alias(std::string name, Alias&& alias) {
-    globAliases_.try_emplace(std::move(name), std::move(alias));
+    m_globAliases.try_emplace(std::move(name), std::move(alias));
 }
 
 ScopeNode* SymbolTable::add_type(const TypeBinding& tb, const TSNode& node, SourceFile* src) {
-    auto [it, inserted] = typeMetadata_.try_emplace(tb.type, tb);
+    auto [it, inserted] = m_typeMetadata.try_emplace(tb.m_type, tb);
     if (inserted) {
-        it->second.tb().treeNode = add_type(tb);
-        types_.push_back(tb.type);
+        it->second.tb().m_treeNode = add_type(tb);
+        m_types.push_back(tb.m_type);
     }
     it->second.add_def(node, src);
-    return it->second.tb().treeNode;
+    return it->second.tb().m_treeNode;
 }
 
 ScopeNode* SymbolTable::add_type(const TypeBinding& tb) {
-    return symbTree_.add_type(tb.type->scope, tb);
+    return m_symbTree.add_type(tb.m_type->scope, tb);
 }
 
 ScopeNode* SymbolTable::add_primitive(std::string name, const CSPrimitiveType primitive) {
-    return symbTree_.add_primitive(std::move(name), primitive);
+    return m_symbTree.add_primitive(std::move(name), primitive);
 }
 
 TypeMetadata* SymbolTable::get_type_metadata(ScopedType* def) {
-    const auto it = typeMetadata_.find(def);
-    return it != typeMetadata_.end() ? &it->second : nullptr;
+    const auto it = m_typeMetadata.find(def);
+    return it != m_typeMetadata.end() ? &it->second : nullptr;
 }
 
 std::span<const ScopeNode* const> SymbolTable::get_glob_usings() {
-    return globUsings_;
+    return m_globUsings;
 }
 
 std::span<const TypeBinding> SymbolTable::get_glob_static_usings() {
-    return globStaticUsings_;
+    return m_globStaticUsings;
 }
 
 Alias* SymbolTable::get_glob_alias(const std::string_view name) {
-    const auto it = globAliases_.find(name);
-    return it != globAliases_.end() ? &it->second : nullptr;
+    const auto it = m_globAliases.find(name);
+    return it != m_globAliases.end() ? &it->second : nullptr;
 }
 
 } // namespace astfri::csharp

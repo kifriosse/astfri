@@ -16,19 +16,19 @@ namespace astfri::csharp {
 TypeFactory& TypeTranslator::typeFact_        = TypeFactory::get_instance();
 maps::MapManager& TypeTranslator::mapManager_ = maps::MapManager::get();
 
-ScopeNode TypeTranslator::extMarkNode_(ExternalMarker{}, nullptr);
+ScopeNode TypeTranslator::m_extMarkNode(ExternalMarker{}, nullptr);
 
 TypeTranslator::TypeTranslator(SymbolTable& symbTable) :
-    symbTable_(symbTable),
-    lang_(tree_sitter_c_sharp()) {
+    m_symbTable(symbTable),
+    m_lang(tree_sitter_c_sharp()) {
 }
 
 void TypeTranslator::set_current_src(SourceFile* src) {
-    currentSrc_ = src;
+    m_currentSrc = src;
 }
 
 void TypeTranslator::set_current_namespace(ScopeNode* node) {
-    currentScope_ = node;
+    m_currentScope = node;
 }
 
 Type* TypeTranslator::visit_predefined(TypeTranslator* self, const TSNode& node) {
@@ -46,15 +46,15 @@ Type* TypeTranslator::visit_identitifier(TypeTranslator* self, const TSNode& nod
     // https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/basic-concepts#781-general
 
     ScopeNode* typeNode
-        = self->resolve_qualif_name(node, util::SearchScope::UserTypeRef, self->currentScope_);
+        = self->resolve_qualif_name(node, util::SearchScope::UserTypeRef, self->m_currentScope);
 
     if (typeNode) {
         util::Overloaded overloaded{
-            [](const TypeBinding& b) -> Type* { return b.type; },
-            [](const CSPrimitiveType& p) -> Type* { return p.primitiveType; },
+            [](const TypeBinding& b) -> Type* { return b.m_type; },
+            [](const CSPrimitiveType& p) -> Type* { return p.m_primitiveType; },
             [](const Nms&) -> Type* { return typeFact_.mk_unknown(); },
             [](ExternalMarker& em) -> Type* {
-                if (em.qualifName.empty())
+                if (em.m_qualifName.empty())
                     return typeFact_.mk_unknown();
                 return typeFact_.mk_incomplete(em.take_name());
             },
@@ -67,15 +67,15 @@ Type* TypeTranslator::visit_identitifier(TypeTranslator* self, const TSNode& nod
 
 Type* TypeTranslator::visit_qualified_name(TypeTranslator* self, const TSNode& node) {
     ScopeNode* typeNode
-        = self->resolve_qualif_name(node, util::SearchScope::UserTypeRef, self->currentScope_);
+        = self->resolve_qualif_name(node, util::SearchScope::UserTypeRef, self->m_currentScope);
 
     if (typeNode) {
         util::Overloaded overloaded{
-            [](const TypeBinding& b) -> Type* { return b.type; },
-            [](const CSPrimitiveType& p) -> Type* { return p.primitiveType; },
+            [](const TypeBinding& b) -> Type* { return b.m_type; },
+            [](const CSPrimitiveType& p) -> Type* { return p.m_primitiveType; },
             [](const Nms&) -> Type* { return typeFact_.mk_unknown(); },
             [](ExternalMarker& em) -> Type* {
-                if (em.qualifName.empty())
+                if (em.m_qualifName.empty())
                     return typeFact_.mk_unknown();
                 return typeFact_.mk_incomplete(em.take_name());
             }
@@ -165,7 +165,7 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
         nCurrent = util::child_by_field_name(nCurrent, "qualifier");
     }
 
-    const SymbolTree& symbTree = symbTable_.symb_tree();
+    const SymbolTree& symbTree = m_symbTable.symb_tree();
     ScopeNode* entryPoint      = start;
     if (mapManager_.is_a(nCurrent, NodeType::AliasQualifName)) {
         nQualifs.push_back(util::child_by_field_name(nCurrent, "name"));
@@ -175,16 +175,16 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
             entryPoint = symbTree.root();
         }
         else {
-            const Alias* alias = resolve_explicit_alias(aliasStr, searchScope, start, currentSrc_);
+            const Alias* alias = resolve_explicit_alias(aliasStr, searchScope, start, m_currentSrc);
             if (! alias)
                 return nullptr;
 
             if (ScopeNode* const* node = std::get_if<ScopeNode*>(alias))
                 entryPoint = *node;
             else {
-                extMarkNode_.data<ExternalMarker>().qualifName
+                m_extMarkNode.data<ExternalMarker>().m_qualifName
                     = util::extract_text(nQualif, srcStr);
-                return &extMarkNode_;
+                return &m_extMarkNode;
             }
         }
     }
@@ -197,8 +197,8 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
     ScopeNode* currentNode = find_entry_point(qualifStr, searchScope, entryPoint, src());
     for (auto& nCurrentQualif : std::views::reverse(nQualifs)) {
         if (! currentNode) {
-            extMarkNode_.data<ExternalMarker>().qualifName = util::extract_text(nQualif, srcStr);
-            return &extMarkNode_;
+            m_extMarkNode.data<ExternalMarker>().m_qualifName = util::extract_text(nQualif, srcStr);
+            return &m_extMarkNode;
         }
         currentNode = currentNode->find_child(util::extract_text(nCurrentQualif, srcStr));
     }
@@ -207,7 +207,7 @@ ScopeNode* TypeTranslator::resolve_qualif_name(
 }
 
 TypeBinding* TypeTranslator::get_type(const std::string_view name, const Scope& scope) const {
-    const ScopeNode* node = symbTable_.symb_tree().find_node(scope);
+    const ScopeNode* node = m_symbTable.symb_tree().find_node(scope);
     if (ScopeNode* typeNode = node->find_child(name))
         return typeNode->is_a<TypeBinding>();
     return nullptr;
@@ -233,7 +233,7 @@ const Alias* TypeTranslator::resolve_explicit_alias(
     if (aliasName == "global")
         return nullptr;
 
-    const ScopeNode* root = symbTable_.symb_tree().root();
+    const ScopeNode* root = m_symbTable.symb_tree().root();
     ScopeNode* current    = searchScope == UserTypeRef ? start : start->parent();
 
     while (current && current != root) {
@@ -252,7 +252,7 @@ const Alias* TypeTranslator::resolve_explicit_alias(
     }
 
     if (searchScope == UserTypeRef || start != root) {
-        return symbTable_.get_glob_alias(aliasName);
+        return m_symbTable.get_glob_alias(aliasName);
     }
 
     // todo handling of unresolved aliases - types/namespaces outside project
@@ -278,22 +278,22 @@ ScopeNode* TypeTranslator::find_entry_point(
         if (ScopeNode* node = bottom_up_search(qualif, start, src))
             return node;
         // check global aliasis
-        if (const auto* alias = symbTable_.get_glob_alias(qualif)) {
+        if (const auto* alias = m_symbTable.get_glob_alias(qualif)) {
             if (ScopeNode* const* node = std::get_if<ScopeNode*>(alias))
                 return *node;
         }
         // check global static usings for nested types
-        for (const auto& b : symbTable_.get_glob_static_usings()) {
-            if (ScopeNode* node = b.treeNode->find_child(qualif))
+        for (const auto& b : m_symbTable.get_glob_static_usings()) {
+            if (ScopeNode* node = b.m_treeNode->find_child(qualif))
                 return node;
         }
         // check file scoped using directives
-        for (const auto* usingDirective : src->usings) {
+        for (const auto* usingDirective : src->m_usings) {
             if (ScopeNode* node = usingDirective->find_child(qualif))
                 return node;
         }
         // check global using directives
-        for (const auto* usingDirective : symbTable_.get_glob_usings()) {
+        for (const auto* usingDirective : m_symbTable.get_glob_usings()) {
             if (ScopeNode* node = usingDirective->find_child(qualif))
                 return node;
         }
@@ -310,13 +310,13 @@ ScopeNode* TypeTranslator::find_entry_point(
         if (ScopeNode* node = bottom_up_search(qualif, current, src))
             return node;
         // check global aliasis
-        if (const auto* alias = symbTable_.get_glob_alias(qualif)) {
+        if (const auto* alias = m_symbTable.get_glob_alias(qualif)) {
             if (ScopeNode* const* node = std::get_if<ScopeNode*>(alias))
                 return *node;
         }
         // check global static usings for nested types
-        for (const auto& b : symbTable_.get_glob_static_usings()) {
-            if (ScopeNode* node = b.treeNode->find_child(qualif))
+        for (const auto& b : m_symbTable.get_glob_static_usings()) {
+            if (ScopeNode* node = b.m_treeNode->find_child(qualif))
                 return node;
         }
         break;
@@ -325,7 +325,7 @@ ScopeNode* TypeTranslator::find_entry_point(
     case GlobStaticUsing:
     case GlobAlias:
     case GlobUsing:
-        return symbTable_.symb_tree().root()->find_child(qualif);
+        return m_symbTable.symb_tree().root()->find_child(qualif);
     }
 
     return nullptr;
@@ -360,13 +360,13 @@ ScopeNode* TypeTranslator::bottom_up_search(
             if (ScopeNode* const* node = std::get_if<ScopeNode*>(alias))
                 return *node;
 
-            extMarkNode_.data<ExternalMarker>().qualifName = std::get<std::string>(*alias);
-            return &extMarkNode_;
+            m_extMarkNode.data<ExternalMarker>().m_qualifName = std::get<std::string>(*alias);
+            return &m_extMarkNode;
         }
 
         // check nested classes in static usings
         for (const auto& statUsing : nms->get_static_usings(src)) {
-            if (ScopeNode* node = statUsing.treeNode->find_child(qualif))
+            if (ScopeNode* node = statUsing.m_treeNode->find_child(qualif))
                 return node;
         }
         current = current->parent();
@@ -380,7 +380,7 @@ ScopeNode* TypeTranslator::search_parents(
 ) const {
     ClassType* current = nullptr;
     // todo add also support for records
-    if (auto* classDef = as<ClassType>(start.type)) {
+    if (auto* classDef = as<ClassType>(start.m_type)) {
         current = classDef;
     }
 
@@ -388,11 +388,11 @@ ScopeNode* TypeTranslator::search_parents(
         const ClassDefStmt* def = current->def;
         if (! def->baseTypes.empty()) {
             current             = def->baseTypes.back();
-            const auto metadata = symbTable_.get_type_metadata(current);
+            const auto metadata = m_symbTable.get_type_metadata(current);
             if (! metadata)
                 continue;
 
-            const ScopeNode* scope = metadata->tb().treeNode;
+            const ScopeNode* scope = metadata->tb().m_treeNode;
             if (ScopeNode* nestedType = scope->find_child(qualif))
                 return nestedType;
         }
@@ -404,11 +404,11 @@ ScopeNode* TypeTranslator::search_parents(
 }
 
 std::string_view TypeTranslator::src_str() const {
-    return src()->srcStr;
+    return src()->m_srcStr;
 }
 
 SourceFile* TypeTranslator::src() const {
-    return currentSrc_ ? currentSrc_ : throw std::logic_error("Current source code is not set");
+    return m_currentSrc ? m_currentSrc : throw std::logic_error("Current source code is not set");
 }
 
 } // namespace astfri::csharp

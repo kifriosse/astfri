@@ -6,7 +6,7 @@
 
 // ReSharper disable once CppUnusedIncludeDirective
 #include <functional>
-#include <string>
+#include <string_view>
 
 namespace astfri::csharp {
 
@@ -15,17 +15,17 @@ namespace astfri::csharp {
  * delegate call, etc.
  */
 struct InvocationId {
-    std::string_view name;
-    size_t paramCount{0};
+    std::string_view m_name;
+    size_t m_paramCount{0};
 };
 
 /**
  * @brief Identifier for method definitions
  */
 struct MethodId {
-    std::string_view name;
-    size_t paramCount{0};
-    bool isStatic;
+    std::string_view m_name;
+    size_t m_paramCount{0};
+    bool m_isStatic;
 
     bool operator==(const MethodId& other) const;
 };

@@ -11,31 +11,31 @@
 namespace astfri::csharp {
 
 std::string ExternalMarker::take_name() {
-    return std::move(qualifName);
+    return std::move(m_qualifName);
 }
 
 Nms::Nms(const std::string_view name) :
-    name_(name) {
+    m_name(name) {
 }
 
 void Nms::add_static_using(SourceFile* src, const TypeBinding type) {
     if (src) {
-        auto [it, inserted] = staticUsings_.try_emplace(src);
+        auto [it, inserted] = m_staticUsings.try_emplace(src);
         it->second.push_back(type);
     }
 }
 
 void Nms::add_alias(std::string aliasName, SourceFile* src, Alias alias) {
     if (src) {
-        auto [idIt, _] = aliases_.try_emplace(std::move(aliasName));
+        auto [idIt, _] = m_aliases.try_emplace(std::move(aliasName));
         idIt->second.try_emplace(src, alias);
     }
 }
 
 const Alias* Nms::find_alias(const std::string_view aliasName, SourceFile* src) const {
     if (src) {
-        const auto alisesIt = aliases_.find(aliasName);
-        if (alisesIt != aliases_.end()) {
+        const auto alisesIt = m_aliases.find(aliasName);
+        if (alisesIt != m_aliases.end()) {
             const auto aliasIt = alisesIt->second.find(src);
             if (aliasIt != alisesIt->second.end())
                 return &aliasIt->second;
@@ -46,35 +46,35 @@ const Alias* Nms::find_alias(const std::string_view aliasName, SourceFile* src) 
 
 std::span<const TypeBinding> Nms::get_static_usings(SourceFile* src) const {
     if (src) {
-        const auto it = staticUsings_.find(src);
-        if (it != staticUsings_.end())
+        const auto it = m_staticUsings.find(src);
+        if (it != m_staticUsings.end())
             return it->second;
     }
     return {};
 }
 
 std::string_view Nms::get_name() const {
-    return name_;
+    return m_name;
 }
 
 ScopeNode::ScopeNode(NodeData content, ScopeNode* parent) :
-    data_(std::move(content)),
-    parent_(parent) {
-    if (auto* b = std::get_if<TypeBinding>(&data_))
-        b->treeNode = this;
+    m_data(std::move(content)),
+    m_parent(parent) {
+    if (auto* b = std::get_if<TypeBinding>(&m_data))
+        b->m_treeNode = this;
 }
 
 ScopeNode* ScopeNode::parent() const {
-    return parent_;
+    return m_parent;
 }
 
 ScopeNode* ScopeNode::find_child(const std::string_view childName) const {
-    const auto it = children_.find(childName);
-    return it != children_.end() ? it->second.get() : nullptr;
+    const auto it = m_children.find(childName);
+    return it != m_children.end() ? it->second.get() : nullptr;
 }
 
 ScopeNode* ScopeNode::add_child(const std::string_view name, NodeData content) {
-    auto [it, inserted] = children_.try_emplace(std::string(name));
+    auto [it, inserted] = m_children.try_emplace(std::string(name));
     if (inserted) {
         it->second = std::make_unique<ScopeNode>(std::move(content), this);
     }
@@ -82,15 +82,15 @@ ScopeNode* ScopeNode::add_child(const std::string_view name, NodeData content) {
 }
 
 ScopeNode::NodeData& ScopeNode::data() {
-    return data_;
+    return m_data;
 }
 
 SymbolTree::SymbolTree() :
-    root_(std::make_unique<ScopeNode>(Nms({}))) {
+    m_root(std::make_unique<ScopeNode>(Nms({}))) {
 }
 
 ScopeNode* SymbolTree::root() const {
-    return root_.get();
+    return m_root.get();
 }
 
 ScopeNode* SymbolTree::add_scope(const Scope& scope) {
@@ -103,7 +103,7 @@ ScopeNode* SymbolTree::add_scope(const Scope& scope) {
 
 ScopeNode* SymbolTree::add_type(const Scope& scope, const TypeBinding& tb) {
     ScopeNode* last = add_scope(scope);
-    return last->add_child(tb.type->name, tb);
+    return last->add_child(tb.m_type->name, tb);
 }
 
 ScopeNode* SymbolTree::add_primitive(std::string name, CSPrimitiveType primitive) {
@@ -117,7 +117,7 @@ ScopeNode* SymbolTree::find_node(const Scope& scope) const {
 }
 
 ScopeNode* SymbolTree::find_node(const Scope& start, const Scope& end) const {
-    ScopeNode* current = root_.get();
+    ScopeNode* current = m_root.get();
     auto process       = [&current](const Scope& scope) -> bool {
         for (const std::string_view qualif : scope.names) {
             ScopeNode* child = current->find_child(qualif);

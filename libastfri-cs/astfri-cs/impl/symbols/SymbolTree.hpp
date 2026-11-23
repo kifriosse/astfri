@@ -27,8 +27,8 @@ class ScopeNode;
  * stored.
  */
 struct TypeBinding {
-    ScopeNode* treeNode{nullptr};
-    ScopedType* type;
+    ScopeNode* m_treeNode{nullptr};
+    ScopedType* m_type;
 };
 
 /**
@@ -36,7 +36,7 @@ struct TypeBinding {
  * qualified name. Used whne qualified name can't be resolved
  */
 struct ExternalMarker {
-    std::string qualifName;
+    std::string m_qualifName;
 
     /**
      * @brief returns stored qualified name and clears it from the marker
@@ -49,7 +49,7 @@ struct ExternalMarker {
  * @brief wrapper struct for primitive types
  */
 struct CSPrimitiveType {
-    Type* primitiveType;
+    Type* m_primitiveType;
 };
 
 /**
@@ -63,9 +63,9 @@ using Alias = std::variant<std::string, ScopeNode*>;
  */
 class Nms {
 private:
-    std::string_view name_{};
-    std::unordered_map<SourceFile*, std::vector<TypeBinding>> staticUsings_{};
-    IdentifierMap<std::unordered_map<SourceFile*, Alias>> aliases_{};
+    std::string_view m_name{};
+    std::unordered_map<SourceFile*, std::vector<TypeBinding>> m_staticUsings{};
+    IdentifierMap<std::unordered_map<SourceFile*, Alias>> m_aliases{};
 
 public:
     /**
@@ -120,9 +120,9 @@ private:
      * @brief Content of the node. Can be namespace, type or external marker.
      */
     using NodeData = std::variant<Nms, TypeBinding, ExternalMarker, CSPrimitiveType>;
-    NodeData data_;
-    IdentifierMap<std::unique_ptr<ScopeNode>> children_{};
-    ScopeNode* parent_;
+    NodeData m_data;
+    IdentifierMap<std::unique_ptr<ScopeNode>> m_children{};
+    ScopeNode* m_parent;
 
 public:
     /**
@@ -177,7 +177,7 @@ public:
  */
 class SymbolTree {
 private:
-    std::unique_ptr<ScopeNode> root_;
+    std::unique_ptr<ScopeNode> m_root;
 
 public:
     SymbolTree();

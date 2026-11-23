@@ -24,10 +24,10 @@ namespace astfri::csharp {
  * local functions
  */
 struct ScopeContext {
-    std::vector<std::vector<Stmt*>> scopeStack{};
-    IdentifierMap<ParamVarDefStmt*> params{};
-    IdentifierMap<LocalVarDefStmt*> localVars{};
-    IdentifierMap<FuncMetadata> functions{};
+    std::vector<std::vector<Stmt*>> m_scopeStack{};
+    IdentifierMap<ParamVarDefStmt*> m_params{};
+    IdentifierMap<LocalVarDefStmt*> m_localVars{};
+    IdentifierMap<FuncMetadata> m_functions{};
 };
 
 /**
@@ -37,10 +37,10 @@ struct ScopeContext {
  */
 class SemanticContext {
 private:
-    ScopeContext scopeContext_{};
-    std::optional<TypeBinding> typeContext_{};
-    std::vector<Type*> retTypeContext_{};
-    SymbolTable& symbTable_;
+    ScopeContext m_scopeContext{};
+    std::optional<TypeBinding> m_typeContext{};
+    std::vector<Type*> m_retTypeContext{};
+    SymbolTable& m_symbTable;
 
 public:
     explicit SemanticContext(SymbolTable& symbTable);

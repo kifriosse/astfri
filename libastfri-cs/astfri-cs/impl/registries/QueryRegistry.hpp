@@ -31,8 +31,8 @@ enum class QueryType {
  */
 class Query {
 private:
-    TSQuery* query_;
-    IdentifierMap<CaptureId> captureIds;
+    TSQuery* m_query;
+    IdentifierMap<CaptureId> m_captureIds;
 
 public:
     /**
@@ -68,7 +68,7 @@ public:
  */
 class QueryReg {
 private:
-    std::unordered_map<QueryType, const Query> queries_{};
+    std::unordered_map<QueryType, const Query> m_queries{};
     QueryReg();
 
 public:

@@ -12,14 +12,14 @@
 
 namespace astfri::csharp {
 
-maps::MapManager& CSModifiers::mapManager_ = maps::MapManager::get();
+maps::MapManager& CSModifiers::m_mapManager = maps::MapManager::get();
 
 CSModifiers CSModifiers::parser_method_modifs(const TSNode& nMethod, const std::string_view src) {
     CSModifiers modifs;
     auto process = [&modifs, &src](const TSQueryMatch& match) {
         for (CaptureId i = 0; i < match.capture_count; ++i) {
             const TSNode nModif = match.captures[i].node;
-            modifs.add_modifier(mapManager_.get_modifier(nModif, src));
+            modifs.add_modifier(m_mapManager.get_modifier(nModif, src));
         }
     };
     util::for_each_match(nMethod, maps::QueryType::MethodModif, process);
@@ -33,23 +33,23 @@ CSModifiers CSModifiers::parse_var_modifs(
 ) {
     using namespace maps;
 
-    static constexpr auto q_type = QueryType::VarDecl;
+    static constexpr auto qType = QueryType::VarDecl;
 
     CSModifiers modifs;
     auto process = [&](const TSQueryMatch& match) {
-        static const Query* const query = QueryReg::get().get_query(q_type);
-        static const uint32_t decl_id   = query->id("decl");
-        static const uint32_t modif_id  = query->id("modifier");
+        static const Query* const query = QueryReg::get().get_query(qType);
+        static const uint32_t declId   = query->id("decl");
+        static const uint32_t modifId  = query->id("modifier");
 
         for (uint32_t i = 0; i < match.capture_count; ++i) {
             auto [nCurrent, index] = match.captures[i];
-            if (index == decl_id && nVarDecl)
+            if (index == declId && nVarDecl)
                 *nVarDecl = nCurrent;
-            else if (index == modif_id)
-                modifs.add_modifier(mapManager_.get_modifier(nCurrent, src));
+            else if (index == modifId)
+                modifs.add_modifier(m_mapManager.get_modifier(nCurrent, src));
         }
     };
-    util::for_each_match(nVar, q_type, process);
+    util::for_each_match(nVar, qType, process);
     return modifs;
 }
 
@@ -57,8 +57,8 @@ CSModifiers CSModifiers::parse_param_modifs(const TSNode& nParam, std::string_vi
     CSModifiers paramMod;
     auto process = [&paramMod, &src](const TSQueryMatch& match) {
         for (uint32_t i = 0; i < match.capture_count; ++i) {
-            const TSNode n_modif = match.captures[i].node;
-            paramMod.add_modifier(mapManager_.get_modifier(n_modif, src));
+            const TSNode nModif = match.captures[i].node;
+            paramMod.add_modifier(m_mapManager.get_modifier(nModif, src));
         }
     };
     util::for_each_match(nParam, maps::QueryType::ParamModif, process);
@@ -66,15 +66,15 @@ CSModifiers CSModifiers::parse_param_modifs(const TSNode& nParam, std::string_vi
 }
 
 bool CSModifiers::has(CSModifier mod) const {
-    return (static_cast<MaskType>(mod) & modifier_mask) != 0;
+    return (static_cast<MaskType>(mod) & m_modifierMask) != 0;
 }
 
 void CSModifiers::add_modifier(CSModifier mod) {
-    modifier_mask |= static_cast<MaskType>(mod);
+    m_modifierMask |= static_cast<MaskType>(mod);
 }
 
 void CSModifiers::remove_modifier(CSModifier mod) {
-    modifier_mask &= ~static_cast<MaskType>(mod);
+    m_modifierMask &= ~static_cast<MaskType>(mod);
 }
 
 std::optional<AccessModifier> CSModifiers::get_access_mod() const {

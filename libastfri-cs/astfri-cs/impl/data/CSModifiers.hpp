@@ -59,8 +59,8 @@ enum class CSModifier : MaskType {
  */
 class CSModifiers {
 private:
-    MaskType modifier_mask{0};
-    static maps::MapManager& mapManager_;
+    MaskType m_modifierMask{0};
+    static maps::MapManager& m_mapManager;
 
 public:
     /**

@@ -3,13 +3,12 @@
 
 #include <astfri-cs/impl/CSFwd.hpp>
 #include <astfri-cs/impl/data/Identifiers.hpp>
+#include <astfri-cs/impl/data/SourceFile.hpp>
 #include <astfri-cs/impl/symbols/SymbolTree.hpp>
 
 #include <tree_sitter/api.h>
 
 #include <unordered_map>
-
-#include "astfri-cs/impl/data/SourceFile.hpp"
 
 namespace astfri {
 
@@ -28,9 +27,9 @@ namespace astfri::csharp {
  * @brief Metadata about member variable
  */
 struct MemberVarMetadata {
-    MemberVarDefStmt* varDef{nullptr};
-    TSNode nVar{};
-    TSNode nInit{}; // right side of assignment
+    MemberVarDefStmt* m_varDef{nullptr};
+    TSNode m_nVar{};
+    TSNode m_nInit{}; // right side of assignment
     // todo maybe add flag for static variable
 };
 
@@ -38,44 +37,44 @@ struct MemberVarMetadata {
  * @brief Metadata about method parameter
  */
 struct ParamMetadata {
-    ParamVarDefStmt* paramDef{nullptr};
-    TSNode nParam{};
-    TSNode nInit{}; // right side of assignment
+    ParamVarDefStmt* m_paramDef{nullptr};
+    TSNode m_nParam{};
+    TSNode m_nInit{}; // right side of assignment
 };
 
 /**
  * @brief Metadata about function
  */
 struct FuncMetadata {
-    std::vector<ParamMetadata> params{};
-    FunctionDefStmt* funcDef{nullptr};
-    TSNode nFunc{};
+    std::vector<ParamMetadata> m_params{};
+    FunctionDefStmt* m_funcDef{nullptr};
+    TSNode m_nFunc{};
 };
 
 /**
  * @brief Metadata about method
  */
 struct MethodMetadata {
-    std::vector<ParamMetadata> params{};
-    MethodDefStmt* methodDef{nullptr};
-    TSNode nMethod{};
+    std::vector<ParamMetadata> m_params{};
+    MethodDefStmt* m_methodDef{nullptr};
+    TSNode m_nMethod{};
 };
 
 /**
  * @brief Metadata about property
  */
 struct PropertyNode {
-    MemberVarMetadata backingField;
-    MethodMetadata getter;
-    MethodMetadata setter;
+    MemberVarMetadata m_backingField;
+    MethodMetadata m_getter;
+    MethodMetadata m_setter;
 };
 
 /**
  * @brief Location of type definition in source code
  */
 struct TypeDefLoc {
-    TSNode nType;
-    SourceFile* src;
+    TSNode m_nType;
+    SourceFile* m_src;
 };
 
 /**
@@ -83,11 +82,11 @@ struct TypeDefLoc {
  */
 class TypeMetadata {
 private:
-    std::unordered_map<MethodId, std::vector<MethodMetadata>> methods_{};
-    IdentifierMap<MemberVarMetadata> memberVars_{};
-    IdentifierMap<PropertyNode> properties_{};
-    std::vector<TypeDefLoc> defs_{};
-    TypeBinding tb_;
+    std::unordered_map<MethodId, std::vector<MethodMetadata>> m_methods{};
+    IdentifierMap<MemberVarMetadata> m_memberVars{};
+    IdentifierMap<PropertyNode> m_properties{};
+    std::vector<TypeDefLoc> m_defs{};
+    TypeBinding m_tb;
 
 public:
     explicit TypeMetadata(const TypeBinding& tb);

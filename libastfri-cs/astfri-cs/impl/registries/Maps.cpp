@@ -30,12 +30,12 @@ using enum NodeType;
  * values
  */
 struct MappingRule {
-    std::string_view nodeName;
-    NodeType nodeType;
-    bool isNamed;
+    std::string_view m_nodeName;
+    NodeType m_nodeType;
+    bool m_isNamed;
 };
 
-constexpr MappingRule mappingRules_[] = {
+constexpr MappingRule mappingRules[] = {
     {"compilation_unit",                  CompilationUnit,             true },
     {"namespace_declaration",             NamespaceDecl,               true },
     {"class_declaration",                 ClassDecl,                   true },
@@ -117,10 +117,10 @@ constexpr MappingRule mappingRules_[] = {
     {"&=",                                BitAndAssign,                false},
     {"|=",                                BitOrAssign,                 false},
     {"^=",                                BitXorAssign,                false},
-    {"++",                                IncrementOp,                   false},
-    {"--",                                DecrementOp,                   false},
-    {"~",                                 BitFlipOp,                     false},
-    {"!",                                 LogicalNotOp,                  false},
+    {"++",                                IncrementOp,                 false},
+    {"--",                                DecrementOp,                 false},
+    {"~",                                 BitFlipOp,                   false},
+    {"!",                                 LogicalNotOp,                false},
     {"constant_pattern",                  ConstPattern,                true },
     {"this",                              This,                        false},
     {"base",                              Base,                        false},
@@ -157,25 +157,25 @@ constexpr MappingRule mappingRules_[] = {
 NodeTypes::NodeTypes() {
     const TSLanguage* lang = tree_sitter_c_sharp();
     const uint32_t size    = ts_language_symbol_count(lang);
-    nodeTypeMap_.assign(size, Unknown);
-    symbolMap_.assign(size, INVALID_SYMBOL);
-    for (const auto& [nodeName, nodeType, isNamed] : mappingRules_) {
+    m_nodeTypeMap.assign(size, Unknown);
+    m_symbolMap.assign(size, INVALID_SYMBOL);
+    for (const auto& [nodeName, nodeType, isNamed] : mappingRules) {
         const TSSymbol s                            = util::symbol_for_name(nodeName, isNamed);
-        nodeTypeMap_[s]                             = nodeType;
-        symbolMap_[static_cast<TSSymbol>(nodeType)] = s;
+        m_nodeTypeMap[s]                             = nodeType;
+        m_symbolMap[static_cast<TSSymbol>(nodeType)] = s;
     }
 }
 
 TSSymbol NodeTypes::get_symbol(const NodeType type) const {
-    return symbolMap_.at(static_cast<TSSymbol>(type));
+    return m_symbolMap.at(static_cast<TSSymbol>(type));
 }
 
 NodeType NodeTypes::get_node_type(const TSNode& node) const {
-    return nodeTypeMap_.at(ts_node_symbol(node));
+    return m_nodeTypeMap.at(ts_node_symbol(node));
 }
 
 Mappers::Mappers() :
-    stmts({
+    m_stmts({
         {ClassDecl,       SrcCodeTransformer::visit_class_def    },
         {StructDecl,      SrcCodeTransformer::visit_class_def    },
         {InterfaceDecl,   SrcCodeTransformer::visit_interface_def},
@@ -205,7 +205,7 @@ Mappers::Mappers() :
         {ReturnStmt,      SrcCodeTransformer::visit_return       },
         {ThrowStmt,       SrcCodeTransformer::visit_throw        },
 }),
-    exprs({
+    m_exprs({
         {IntLit, SrcCodeTransformer::visit_int_lit},
         {RealLit, SrcCodeTransformer::visit_float_lit},
         {BoolLit, SrcCodeTransformer::visit_bool_lit},
@@ -228,7 +228,7 @@ Mappers::Mappers() :
         {Invocation, SrcCodeTransformer::visit_invoc},
         {ConstPattern, SrcCodeTransformer::visit_const_pattern},
     }),
-    types({
+    m_types({
         {PredefinedType, TypeTranslator::visit_predefined},
         {Identifier, TypeTranslator::visit_identitifier},
         {QualifName, TypeTranslator::visit_qualified_name},   // FQN, PQN
@@ -242,7 +242,7 @@ Mappers::Mappers() :
         {FuncPointerType, TypeTranslator::visit_func_pointer},
         {ScopedType, TypeTranslator::visit_wrapper},
     }),
-    typeCollectors({
+    m_typeCollectors({
         {ClassDecl, SymbTableBuilder::visit_class},
         {StructDecl, SymbTableBuilder::visit_class},
         {InterfaceDecl, SymbTableBuilder::visit_interface},
@@ -250,7 +250,7 @@ Mappers::Mappers() :
         {DelegateDecl, SymbTableBuilder::visit_delegate},
         {RecordDecl, SymbTableBuilder::visit_record},
     }),
-    symbCollectors({
+    m_symbCollectors({
         {MemberVarDef, SymbTableBuilder::visit_memb_var},
         {PropertyDecl, SymbTableBuilder::visit_property},
         {MethodDecl, SymbTableBuilder::visit_method},
@@ -260,17 +260,17 @@ Mappers::Mappers() :
 }
 
 Operations::Operations() :
-    prefixUnaryOps({
-        {Plus,       UnaryOpType::Plus        },
-        {Minus,      UnaryOpType::Minus       },
+    m_prefixUnaryOps({
+        {Plus,         UnaryOpType::Plus        },
+        {Minus,        UnaryOpType::Minus       },
         {IncrementOp,  UnaryOpType::PreIncrement},
         {DecrementOp,  UnaryOpType::PreDecrement},
         {LogicalNotOp, UnaryOpType::LogicalNot  },
         {BitFlipOp,    UnaryOpType::BitFlip     },
-        {Asterisk,   UnaryOpType::Dereference },
-        {Ampersand,  UnaryOpType::AddressOf   },
+        {Asterisk,     UnaryOpType::Dereference },
+        {Ampersand,    UnaryOpType::AddressOf   },
 }),
-    binaryOps(
+    m_binaryOps(
         {{Assign, BinOpType::Assign},
          {Plus, BinOpType::Add},
          {Minus, BinOpType::Subtract},
@@ -306,7 +306,7 @@ Operations::Operations() :
 }
 
 Modifiers::Modifiers() :
-    modifiers({
+    m_modifiers({
         {"private",   CSModifier::Private  },
         {"public",    CSModifier::Public   },
         {"protected", CSModifier::Protected},
@@ -329,54 +329,54 @@ Modifiers::Modifiers() :
 }
 
 Types::Types() :
-    typeFact(TypeFactory::get_instance()),
-    types({
-        {"bool", typeFact.mk_bool()},
-        {"byte", typeFact.mk_int()}, // TODO: implement `byte` type
-        {"sbyte", typeFact.mk_int()},
-        {"char", typeFact.mk_char()},
-        {"short", typeFact.mk_int()},
-        {"ushort", typeFact.mk_int()}, // TODO: implement `ushort` type
-        {"int", typeFact.mk_int()},
-        {"uint", typeFact.mk_int()}, // TODO: implement `uint` type
-        {"long", typeFact.mk_int()},
-        {"ulong", typeFact.mk_int()}, // TODO: implement `ulong` type
+    m_typeFact(TypeFactory::get_instance()),
+    m_types({
+        {"bool", m_typeFact.mk_bool()},
+        {"byte", m_typeFact.mk_int()}, // TODO: implement `byte` type
+        {"sbyte", m_typeFact.mk_int()},
+        {"char", m_typeFact.mk_char()},
+        {"short", m_typeFact.mk_int()},
+        {"ushort", m_typeFact.mk_int()}, // TODO: implement `ushort` type
+        {"int", m_typeFact.mk_int()},
+        {"uint", m_typeFact.mk_int()}, // TODO: implement `uint` type
+        {"long", m_typeFact.mk_int()},
+        {"ulong", m_typeFact.mk_int()}, // TODO: implement `ulong` type
 
-        {"float", typeFact.mk_float()},
-        {"double", typeFact.mk_float()},
-        {"decimal", typeFact.mk_float()},
+        {"float", m_typeFact.mk_float()},
+        {"double", m_typeFact.mk_float()},
+        {"decimal", m_typeFact.mk_float()},
 
-        {"nint", typeFact.mk_int()},
-        {"nuint", typeFact.mk_int()}, // TODO: implement `nuint` type
+        {"nint", m_typeFact.mk_int()},
+        {"nuint", m_typeFact.mk_int()}, // TODO: implement `nuint` type
 
-        {"void", typeFact.mk_void()},
-        {"dynamic", typeFact.mk_dynamic()},
+        {"void", m_typeFact.mk_void()},
+        {"dynamic", m_typeFact.mk_dynamic()},
 
-        {"Boolean", typeFact.mk_bool()},
-        {"Byte", typeFact.mk_int()}, // TODO: implement `Byte` type
-        {"SByte", typeFact.mk_int()},
-        {"Char", typeFact.mk_char()},
-        {"Int16", typeFact.mk_int()},
-        {"Int32", typeFact.mk_int()},
-        {"Int64", typeFact.mk_int()},
-        {"UInt16", typeFact.mk_int()}, // TODO: implement `UInt16` type
-        {"UInt32", typeFact.mk_int()}, // TODO: implement `UInt32` type
-        {"UInt64", typeFact.mk_int()}, // TODO: implement `UInt64` type
+        {"Boolean", m_typeFact.mk_bool()},
+        {"Byte", m_typeFact.mk_int()}, // TODO: implement `Byte` type
+        {"SByte", m_typeFact.mk_int()},
+        {"Char", m_typeFact.mk_char()},
+        {"Int16", m_typeFact.mk_int()},
+        {"Int32", m_typeFact.mk_int()},
+        {"Int64", m_typeFact.mk_int()},
+        {"UInt16", m_typeFact.mk_int()}, // TODO: implement `UInt16` type
+        {"UInt32", m_typeFact.mk_int()}, // TODO: implement `UInt32` type
+        {"UInt64", m_typeFact.mk_int()}, // TODO: implement `UInt64` type
 
-        {"IntPtr", typeFact.mk_int()},
-        {"UIntPtr", typeFact.mk_int()}, // TODO: implement UIntPtr type
+        {"IntPtr", m_typeFact.mk_int()},
+        {"UIntPtr", m_typeFact.mk_int()}, // TODO: implement UIntPtr type
 
-        {"Single", typeFact.mk_float()},
-        {"Double", typeFact.mk_float()},
-        {"Decimal", typeFact.mk_float()},
+        {"Single", m_typeFact.mk_float()},
+        {"Double", m_typeFact.mk_float()},
+        {"Decimal", m_typeFact.mk_float()},
 
-        {"object", typeFact.mk_class("Object", {{"System"}})},
-        {"Object", typeFact.mk_class("Object", {{"System"}})},
-        {"string", typeFact.mk_class("String", {{"System"}})},
-        {"String", typeFact.mk_class("String", {{"System"}})},
+        {"object", m_typeFact.mk_class("Object", {{"System"}})},
+        {"Object", m_typeFact.mk_class("Object", {{"System"}})},
+        {"string", m_typeFact.mk_class("String", {{"System"}})},
+        {"String", m_typeFact.mk_class("String", {{"System"}})},
 
-        {"var", typeFact.mk_deduced(nullptr)},
-        {"_", typeFact.mk_unknown()}, // todo handle discard type
+        {"var", m_typeFact.mk_deduced(nullptr)},
+        {"_", m_typeFact.mk_unknown()}, // todo handle discard type
 }) {
 }
 
@@ -386,61 +386,61 @@ MapManager& MapManager::get() {
 }
 
 StmtMapper MapManager::get_stmt_mapper(const TSNode& node) const {
-    return get_stmt_mapper(nodeTypes_.get_node_type(node));
+    return get_stmt_mapper(m_nodeTypes.get_node_type(node));
 }
 
 StmtMapper MapManager::get_stmt_mapper(const NodeType nodeType) const {
     // todo redo this when the typo is fixed
     constexpr StmtMapper def = default_visit<StmtFactory, SrcCodeTransformer, Stmt*>;
-    return get_or_default(handlers_.stmts, nodeType, def);
+    return get_or_default(m_handlers.m_stmts, nodeType, def);
 }
 
 ExprMapper MapManager::get_expr_mapper(const TSNode& node) const {
-    return get_expr_mapper(nodeTypes_.get_node_type(node));
+    return get_expr_mapper(m_nodeTypes.get_node_type(node));
 }
 
 ExprMapper MapManager::get_expr_mapper(const NodeType nodeType) const {
     constexpr ExprMapper def = default_visit<ExprFactory, SrcCodeTransformer, Expr*>;
-    return get_or_default(handlers_.exprs, nodeType, def);
+    return get_or_default(m_handlers.m_exprs, nodeType, def);
 }
 
 TypeMapper MapManager::get_type_mapper(const TSNode& node) const {
-    return get_type_mapper(nodeTypes_.get_node_type(node));
+    return get_type_mapper(m_nodeTypes.get_node_type(node));
 }
 
 TypeMapper MapManager::get_type_mapper(const NodeType nodeType) const {
     constexpr TypeMapper def = default_visit<TypeFactory, TypeTranslator, Type*>;
-    return get_or_default(handlers_.types, nodeType, def);
+    return get_or_default(m_handlers.m_types, nodeType, def);
 }
 
 TypeCollector MapManager::get_type_collector(const TSNode& node) const {
-    return get_type_collector(nodeTypes_.get_node_type(node));
+    return get_type_collector(m_nodeTypes.get_node_type(node));
 }
 
 TypeCollector MapManager::get_type_collector(const NodeType nodeType) const {
     const TypeCollector def = [](auto*, const auto&) -> ScopeNode* { return nullptr; };
-    return get_or_default(handlers_.typeCollectors, nodeType, def);
+    return get_or_default(m_handlers.m_typeCollectors, nodeType, def);
 }
 
 MemberCollector MapManager::get_symb_collector(const TSNode& node) const {
-    return get_symb_collector(nodeTypes_.get_node_type(node));
+    return get_symb_collector(m_nodeTypes.get_node_type(node));
 }
 
 MemberCollector MapManager::get_symb_collector(const NodeType nodeType) const {
     const MemberCollector def = [](auto*, const auto&) { };
-    return get_or_default(handlers_.symbCollectors, nodeType, def);
+    return get_or_default(m_handlers.m_symbCollectors, nodeType, def);
 }
 
 std::optional<UnaryOpType> MapManager::get_prefix_unary_op(const TSNode& op) const {
-    return get_opt(operations_.prefixUnaryOps, get_node_type(op));
+    return get_opt(m_operations.m_prefixUnaryOps, get_node_type(op));
 }
 
 std::optional<BinOpType> MapManager::get_bin_op(const TSNode& op) const {
-    return get_opt(operations_.binaryOps, get_node_type(op));
+    return get_opt(m_operations.m_binaryOps, get_node_type(op));
 }
 
 Type* MapManager::get_primitive_type(const std::string_view nodeType) const {
-    return get_opt(types_.types, nodeType).value_or(nullptr);
+    return get_opt(m_types.m_types, nodeType).value_or(nullptr);
 }
 
 CSModifier MapManager::get_modifier(const TSNode& node, const std::string_view src) const {
@@ -448,27 +448,27 @@ CSModifier MapManager::get_modifier(const TSNode& node, const std::string_view s
 }
 
 CSModifier MapManager::get_modifier(const std::string_view modifs) const {
-    return get_opt(modifiers_.modifiers, modifs).value_or(CSModifier::None);
+    return get_opt(m_modifiers.m_modifiers, modifs).value_or(CSModifier::None);
 }
 
 bool MapManager::is_expr(const TSNode& node) const {
-    return handlers_.exprs.contains(nodeTypes_.get_node_type(node));
+    return m_handlers.m_exprs.contains(m_nodeTypes.get_node_type(node));
 }
 
 bool MapManager::is_stmt(const TSNode& node) const {
-    return handlers_.stmts.contains(nodeTypes_.get_node_type(node));
+    return m_handlers.m_stmts.contains(m_nodeTypes.get_node_type(node));
 }
 
 bool MapManager::is_a(const TSNode& node, const NodeType type) const {
-    return nodeTypes_.get_node_type(node) == type;
+    return m_nodeTypes.get_node_type(node) == type;
 }
 
 NodeType MapManager::get_node_type(const TSNode& node) const {
-    return nodeTypes_.get_node_type(node);
+    return m_nodeTypes.get_node_type(node);
 }
 
 TSSymbol MapManager::get_symbol(const NodeType type) const {
-    return nodeTypes_.get_symbol(type);
+    return m_nodeTypes.get_symbol(type);
 }
 
 } // namespace maps

@@ -8,7 +8,7 @@ namespace astfri::csharp {
 Config Config::create_from_json(const rapidjson::Value& json) {
     Config config;
     config.profile             = sdk_profile_from_string(common::get_string(json, "profile"));
-    config.externalTypeSources = common::get_array_of_paths(json, "externalTypeSources");
+    config.m_externalTypeSources = common::get_array_of_paths(json, "externalTypeSources");
     return config;
 }
 
@@ -19,7 +19,7 @@ Config Config::create_from_json(const std::filesystem::path& path) {
 Config Config::create_default() {
     Config config;
     config.profile             = SDKProfile::Core;
-    config.externalTypeSources = {};
+    config.m_externalTypeSources = {};
     return config;
 }
 
@@ -31,7 +31,7 @@ Config Config::create_from_args(const int argc, char* argv[]) {
 
 void Config::write_json(rapidjson::Value& out, rapidjson::Document::AllocatorType& alloc) const {
     common::add_string(out, alloc, "profile", sdk_profile_to_string(profile));
-    common::add_array_of_paths(out, alloc, "externalTypeSources", externalTypeSources);
+    common::add_array_of_paths(out, alloc, "externalTypeSources", m_externalTypeSources);
 }
 
 void Config::write_json(const std::filesystem::path& path) const {

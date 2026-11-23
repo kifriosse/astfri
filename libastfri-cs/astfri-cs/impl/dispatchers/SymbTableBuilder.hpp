@@ -28,16 +28,16 @@ class SymbTableBuilder {
 private:
     friend maps::Mappers;
 
-    static StmtFactory& stmtFact_;
-    static maps::MapManager& mapManager_;
-    static maps::QueryReg& queryReg_;
+    static StmtFactory& m_stmtFact;
+    static maps::MapManager& m_mapManager;
+    static maps::QueryReg& m_queryReg;
 
-    std::optional<TypeBinding> typeContext_;
-    TypeTranslator typeTrs_;
-    SymbolTable& symbTable_;
-    std::vector<std::unique_ptr<SourceFile>>& srcs_;
-    SourceFile* currentSrc_{nullptr};
-    ScopeNode* currentParent_{nullptr};
+    std::optional<TypeBinding> m_typeContext;
+    TypeTranslator m_typeTrs;
+    SymbolTable& m_symbTable;
+    std::vector<std::unique_ptr<SourceFile>>& m_srcs;
+    SourceFile* m_currentSrc{nullptr};
+    ScopeNode* m_currentParent{nullptr};
 
 public:
     /**

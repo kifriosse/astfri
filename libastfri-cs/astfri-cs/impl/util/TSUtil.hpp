@@ -85,12 +85,12 @@ std::string remove_comments(
 /**
  * @brief Checks if the parameter list node contains a variadic parameter.
  * @param node parameter list node
- * @param nType output parameter that will hold node to the type of the
+ * @param nOutType output parameter that will hold node to the type of the
  * variadic parameter if found (null node if not found). If set to nullptr,
  * result will be ignored.
  * @return true if the parameter list contains a variadic parameter
  */
-bool has_variadic_param(const TSNode& node, TSNode* nType = nullptr);
+bool has_variadic_param(const TSNode& node, TSNode* nOutType = nullptr);
 
 /**
  * @brief Checks if the given node represents an anonymouse lambda. Anonymous

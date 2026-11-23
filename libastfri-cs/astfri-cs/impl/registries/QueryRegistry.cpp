@@ -13,7 +13,7 @@ namespace astfri::csharp::maps {
 Query::Query(const TSLanguage* lang, const std::string_view query) {
     TSQueryError err;
     uint32_t offset;
-    query_ = ts_query_new(lang, query.data(), query.length(), &offset, &err);
+    m_query = ts_query_new(lang, query.data(), query.length(), &offset, &err);
 
     if (err != TSQueryErrorNone) {
         std::cerr << "Error while creating query at offset " << offset << "\nError code " << err;
@@ -46,41 +46,41 @@ Query::Query(const TSLanguage* lang, const std::string_view query) {
         }
     }
     else {
-        for (CaptureId i = 0; i < ts_query_capture_count(query_); ++i) {
+        for (CaptureId i = 0; i < ts_query_capture_count(m_query); ++i) {
             uint32_t len;
-            const char* name = ts_query_capture_name_for_id(query_, i, &len);
-            captureIds.try_emplace({name, len}, i);
+            const char* name = ts_query_capture_name_for_id(m_query, i, &len);
+            m_captureIds.try_emplace({name, len}, i);
         }
     }
 }
 
 Query::~Query() {
-    if (query_) {
-        ts_query_delete(query_);
-        query_ = nullptr;
+    if (m_query) {
+        ts_query_delete(m_query);
+        m_query = nullptr;
     }
 }
 
 Query::Query(Query&& other) noexcept :
-    query_(other.query_),
-    captureIds(std::move(other.captureIds)) {
-    other.query_ = nullptr;
+    m_query(other.m_query),
+    m_captureIds(std::move(other.m_captureIds)) {
+    other.m_query = nullptr;
 }
 
 Query& Query::operator=(Query&& other) noexcept {
     if (this != &other) {
-        if (query_)
-            ts_query_delete(query_);
-        query_       = other.query_;
-        other.query_ = nullptr;
-        captureIds   = std::move(other.captureIds);
+        if (m_query)
+            ts_query_delete(m_query);
+        m_query       = other.m_query;
+        other.m_query = nullptr;
+        m_captureIds   = std::move(other.m_captureIds);
     }
     return *this;
 }
 
 CaptureId Query::id(const std::string_view name) const {
-    const auto it = captureIds.find(name);
-    if (it == captureIds.end())
+    const auto it = m_captureIds.find(name);
+    if (it == m_captureIds.end())
         throw std::out_of_range(
             "Query: Capture id not found for name: \"" + std::string(name) + "\""
         );
@@ -89,7 +89,7 @@ CaptureId Query::id(const std::string_view name) const {
 }
 
 TSQuery* Query::get() const {
-    return query_;
+    return m_query;
 }
 
 QueryReg& QueryReg::get() {
@@ -98,8 +98,8 @@ QueryReg& QueryReg::get() {
 }
 
 const Query* QueryReg::get_query(const QueryType type) const {
-    const auto it = queries_.find(type);
-    if (it == queries_.end())
+    const auto it = m_queries.find(type);
+    if (it == m_queries.end())
         throw std::out_of_range("QueryReg: Query not found");
     return &it->second;
 }
@@ -120,7 +120,7 @@ QueryReg::QueryReg() {
     const TSLanguage* lang = tree_sitter_c_sharp();
 
     for (const auto& [type, strQuery] : mapping) {
-        queries_.try_emplace(type, lang, strQuery);
+        m_queries.try_emplace(type, lang, strQuery);
     }
 }
 

@@ -30,21 +30,21 @@ struct Instance { };
  * @brief When member access has \c ClassRef prefix
  */
 struct Static {
-    ScopedType* owner{nullptr};
+    ScopedType* m_owner{nullptr};
 };
 
 /**
  * @brief When member access has \c base prefix
  */
 struct Base {
-    ScopedType* parent{nullptr};
+    ScopedType* m_parent{nullptr};
 };
 
 /**
  * @brief When member access is on expression of unknown type
  */
 struct Unknown {
-    Expr* leftSide{nullptr}; // todo might be useless
+    Expr* m_leftSide{nullptr}; // todo might be useless
 };
 
 /**

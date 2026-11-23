@@ -6,13 +6,13 @@ namespace astfri::csharp {
 template<typename T>
 requires requires(ScopeNode::NodeData v) { std::get_if<T>(&v); }
 T* ScopeNode::is_a() {
-    return std::get_if<T>(&data_);
+    return std::get_if<T>(&m_data);
 }
 
 template<typename T>
 requires requires(ScopeNode::NodeData v) { std::get_if<T>(&v); }
 T& ScopeNode::data() {
-    return std::get<T>(data_);
+    return std::get<T>(m_data);
 }
 
 } // namespace astfri::csharp

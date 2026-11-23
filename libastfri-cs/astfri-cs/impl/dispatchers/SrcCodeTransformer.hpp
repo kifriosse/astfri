@@ -21,15 +21,15 @@ class SrcCodeTransformer {
 private:
     friend maps::Mappers;
 
-    static ExprFactory& exprFact_;
-    static StmtFactory& stmtFact_;
-    static TypeFactory& typeFact_;
-    static maps::MapManager& mapManager_;
+    static ExprFactory& m_exprFact;
+    static StmtFactory& m_stmtFact;
+    static TypeFactory& m_typeFact;
+    static maps::MapManager& m_mapManager;
 
-    TypeTranslator typeTrs_;
-    SemanticContext semContext_;
-    SourceFile* currentSrc_{nullptr};
-    const TSLanguage* lang_;
+    TypeTranslator m_typeTrs;
+    SemanticContext m_semContext;
+    SourceFile* m_currentSrc{nullptr};
+    const TSLanguage* m_lang;
 
 public:
     /**

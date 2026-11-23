@@ -17,10 +17,10 @@ class ScopeNode;
  * @note SourceFile is not copyable
  */
 struct SourceFile {
-    std::vector<ScopeNode*> usings{};
-    Scope fileNms{};
-    std::string srcStr;
-    TSTree* tree{nullptr};
+    std::vector<ScopeNode*> m_usings{};
+    Scope m_fileNms{};
+    std::string m_srcStr;
+    TSTree* m_tree{nullptr};
 
     /**
      * @brief Constructs SourceFile

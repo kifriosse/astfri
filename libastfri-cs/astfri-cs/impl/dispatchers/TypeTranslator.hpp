@@ -35,12 +35,12 @@ private:
      * a temporary storage for FQN or PQN type or namespace names that can't be
      * resolved
      */
-    static ScopeNode extMarkNode_;
+    static ScopeNode m_extMarkNode;
 
-    SymbolTable& symbTable_;
-    ScopeNode* currentScope_{nullptr};
-    SourceFile* currentSrc_{nullptr};
-    const TSLanguage* lang_;
+    SymbolTable& m_symbTable;
+    ScopeNode* m_currentScope{nullptr};
+    SourceFile* m_currentSrc{nullptr};
+    const TSLanguage* m_lang;
 
 public:
     explicit TypeTranslator(SymbolTable& symbTable);

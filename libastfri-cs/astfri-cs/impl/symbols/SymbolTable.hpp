@@ -25,12 +25,12 @@ struct TypeBinding;
  */
 class SymbolTable {
 private:
-    std::unordered_map<ScopedType*, TypeMetadata> typeMetadata_;
-    std::vector<ScopedType*> types_;
-    IdentifierMap<Alias> globAliases_;
-    std::vector<ScopeNode*> globUsings_;
-    std::vector<TypeBinding> globStaticUsings_;
-    SymbolTree symbTree_{};
+    std::unordered_map<ScopedType*, TypeMetadata> m_typeMetadata;
+    std::vector<ScopedType*> m_types;
+    IdentifierMap<Alias> m_globAliases;
+    std::vector<ScopeNode*> m_globUsings;
+    std::vector<TypeBinding> m_globStaticUsings;
+    SymbolTree m_symbTree{};
 
 public:
     /**
