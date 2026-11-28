@@ -6,21 +6,12 @@
 
 #include <cxxopts.hpp>
 
+#include "exit_codes.hpp"
 #include "input.hpp"
 #include "output.hpp"
 #include "shm_server.hpp"
 
 #define ASTFRI_CLI_VERSION "0.0.1"
-
-// exit code meanings:
-//  - 0 - OK
-//  - 1X - problem with astfri wrapper
-//  - 2X - problem with input library
-//  - 3X - problem with output library
-#define EXIT_OK 0
-#define EXIT_ASTFRI_WRAPPER_ERROR 10
-#define EXIT_INPUT_LIB_ERROR 20
-#define EXIT_OUTPUT_LIB_ERROR 30
 
 using astfri::service::InputType;
 const std::map<std::string, InputType> input_map = {
@@ -49,6 +40,7 @@ int main(int argc, const char** argv)
         ("output", "Type of output library", cxxopts::value<std::string>())
         ("output-config-file", "Output config file", cxxopts::value<std::string>()->default_value(""))
         ("shm-serve", "Run as shared-memory server on the given block file", cxxopts::value<std::string>())
+        ("block", "Shared-memory block served by this process", cxxopts::value<std::size_t>()->default_value("0"))
     ;
 
     auto result = options.parse(argc, argv);
@@ -72,7 +64,7 @@ int main(int argc, const char** argv)
 
     if (result.count("shm-serve"))
     {
-        return astfri::service::run_shm_server(result["shm-serve"].as<std::string>())
+        return astfri::service::run_shm_server(result["shm-serve"].as<std::string>(), result["block"].as<std::size_t>())
             ? EXIT_OK
             : EXIT_ASTFRI_WRAPPER_ERROR;
     }
