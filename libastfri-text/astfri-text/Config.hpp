@@ -8,10 +8,12 @@
 #include <vector>
 
 
-namespace astfri::text {
+namespace astfri::text
+{
 
 
-struct Config {
+struct Config
+{
     // 1) CODE_STRUCTURE
     int tabulatorLength;                ///< length of indentation
     bool namespaceBlockBracketNewLine;  ///< should open namespace body bracket on new line?
@@ -228,5 +230,6 @@ static_assert(astfri::detail::IsConfig<Config, rapidjson::Value>);
 
 
 } // namespace astfri::text
+
 
 #endif

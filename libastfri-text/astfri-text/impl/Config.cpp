@@ -5,11 +5,10 @@
 #include <rapidjson/ostreamwrapper.h>
 #include <rapidjson/prettywriter.h>
 
+using namespace astfri::text;
 
-namespace astfri::text {
-
-
-Config Config::create_from_json(const rapidjson::Value &node) {
+Config Config::create_from_json(const rapidjson::Value &node)
+{
     Config config;
     config.read_code_structure(common::get_object(node, "codeStructure"));
     config.read_pseudocode_structure(common::get_object(node, "pseudocodeStructure"));
@@ -18,13 +17,14 @@ Config Config::create_from_json(const rapidjson::Value &node) {
     return config;
 }
 
-Config Config::create_from_json(std::filesystem::path const& path) {
+Config Config::create_from_json(std::filesystem::path const& path)
+{
     return Config::create_from_json(common::read_document(path));
 }
 
-Config Config::create_default() {
+Config Config::create_default()
+{
     Config config;
-
     // 1) CODE_STRUCTURE
     config.tabulatorLength              = 4;
     config.namespaceBlockBracketNewLine = false;
@@ -174,34 +174,38 @@ Config Config::create_default() {
     config.fileName   = "output";
     config.filePath   = "default";
     config.fileFormat = "txt";
-
     return config;
 }
 
-Config Config::create_from_args(int argc, char* argv[]) {
+Config Config::create_from_args(int argc, char* argv[])
+{
     (void)argc;
     (void)argv;
     throw std::runtime_error("Not implemented yet.");
 }
 
-void Config::write_json(rapidjson::Value &out, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_json(rapidjson::Value &out, rapidjson::Document::AllocatorType &alloc) const
+{
     this->write_code_structure(common::add_object(out, alloc, "codeStructure"), alloc);
     this->write_pseudocode_structure(common::add_object(out, alloc, "pseudocodeStructure"), alloc);
     this->write_pseudocode_text(common::add_object(out, alloc, "pseudocodeText"), alloc);
     this->write_output_settings(common::add_object(out, alloc, "outputSettings"), alloc);
 }
 
-void Config::write_json(const std::filesystem::path &path) const {
+void Config::write_json(const std::filesystem::path &path) const
+{
     rapidjson::Document doc = common::create_document();
     this->write_json(doc, doc.GetAllocator());
     common::write_document(path, doc);
 }
 
-void Config::change_to_java_like() {
+void Config::change_to_java_like()
+{
     // TODO MM:
 }
 
-void Config::change_to_cxx_like() {
+void Config::change_to_cxx_like()
+{
     tabulatorLength              = 4;
     namespaceBlockBracketNewLine = true;
     useNamespaceTabulator        = true;
@@ -217,7 +221,8 @@ void Config::change_to_cxx_like() {
     catchConditionNewLine        = true;
 }
 
-void Config::read_code_structure(const rapidjson::Value &structure) {
+void Config::read_code_structure(const rapidjson::Value &structure)
+{
     tabulatorLength              = common::get_int(structure, "tabulatorLength");
     namespaceBlockBracketNewLine = common::get_bool(structure, "namespaceBlockBracketNewLine");
     useNamespaceTabulator        = common::get_bool(structure, "useNamespaceTabulator");
@@ -233,7 +238,8 @@ void Config::read_code_structure(const rapidjson::Value &structure) {
     catchConditionNewLine        = common::get_bool(structure, "catchConditionNewLine");
 }
 
-void Config::read_pseudocode_structure(const rapidjson::Value &structure) {
+void Config::read_pseudocode_structure(const rapidjson::Value &structure)
+{
     textMarginLeft     = common::get_int(structure, "textMarginLeft");
     rowNumMarginLeft   = common::get_int(structure, "rowNumMarginLeft");
     shBrColors         = common::get_bool(structure, "shBrColors");
@@ -256,7 +262,8 @@ void Config::read_pseudocode_structure(const rapidjson::Value &structure) {
     shFuncDefin        = common::get_bool(structure, "shFuncDefin");
 }
 
-void Config::read_pseudocode_text(const rapidjson::Value &text) {
+void Config::read_pseudocode_text(const rapidjson::Value &text)
+{
     read_general_text(common::get_object(text, "general"));
     read_symbols(common::get_object(text, "symbols"));
     read_values(common::get_object(text, "values"));
@@ -265,13 +272,15 @@ void Config::read_pseudocode_text(const rapidjson::Value &text) {
     read_support_expressions(common::get_object(text, "supportExpressions"));
 }
 
-void Config::read_output_settings(const rapidjson::Value &settings) {
+void Config::read_output_settings(const rapidjson::Value &settings)
+{
     fileName   = common::get_string(settings, "fileName");
     filePath   = common::get_string(settings, "filePath");
     fileFormat = common::get_string(settings, "fileFormat");
 }
 
-void Config::read_general_text(const rapidjson::Value &text) {
+void Config::read_general_text(const rapidjson::Value &text)
+{
     unknownTypeWord    = common::get_string(text, "unknownTypeWord");
     unknownExprWord    = common::get_string(text, "unknownExprWord");
     unknownStmtWord    = common::get_string(text, "unknownStmtWord");
@@ -280,7 +289,8 @@ void Config::read_general_text(const rapidjson::Value &text) {
     rowNumStyle        = common::get_string(text, "rowNumStyle");
 }
 
-void Config::read_symbols(const rapidjson::Value &symbols) {
+void Config::read_symbols(const rapidjson::Value &symbols)
+{
     const rapidjson::Value &operators = common::get_object(symbols, "operators");
     const rapidjson::Value &separators = common::get_object(symbols, "separators");
     pointerWord = common::get_string(operators, "pointerWord");
@@ -290,14 +300,16 @@ void Config::read_symbols(const rapidjson::Value &symbols) {
     derefWord   = common::get_string(operators, "derefWord");
     opWordStyle = common::get_string(operators, "opWordStyle");
     std::vector<const rapidjson::Value*> bc = common::get_array(operators, "brColors");
-    for (const rapidjson::Value *cVal : bc) {
+    for (const rapidjson::Value *cVal : bc)
+    {
         brColors.push_back(common::as_string(*cVal));
     }
     semicolonWord = common::get_string(separators, "semicolonWord");
     sepWordStyle  = common::get_string(separators, "sepWordStyle");
 }
 
-void Config::read_values(const rapidjson::Value &values) {
+void Config::read_values(const rapidjson::Value &values)
+{
     trueWord          = common::get_string(values, "trueWord");
     falseWord         = common::get_string(values, "falseWord");
     nullWord          = common::get_string(values, "nullWord");
@@ -306,7 +318,8 @@ void Config::read_values(const rapidjson::Value &values) {
     stringValueStyle  = common::get_string(values, "stringValueStyle");
 }
 
-void Config::read_reference_names(const rapidjson::Value &names) {
+void Config::read_reference_names(const rapidjson::Value &names)
+{
     defaultRefNameStyle = common::get_string(names, "defaultRefNameStyle");
     templateNameStyle   = common::get_string(names, "templateNameStyle");
     classNameStyle      = common::get_string(names, "classNameStyle");
@@ -320,7 +333,8 @@ void Config::read_reference_names(const rapidjson::Value &names) {
     paramVarNameStyle   = common::get_string(names, "paramVarNameStyle");
 }
 
-void Config::read_system_expressions(const rapidjson::Value &expressions) {
+void Config::read_system_expressions(const rapidjson::Value &expressions)
+{
     read_access_modifiers(common::get_object(expressions, "accessModifiers"));
     read_data_types(common::get_object(expressions, "dataTypes"));
     read_objects(common::get_object(expressions, "objects"));
@@ -329,7 +343,8 @@ void Config::read_system_expressions(const rapidjson::Value &expressions) {
     read_other(common::get_object(expressions, "other"));
 }
 
-void Config::read_access_modifiers(const rapidjson::Value &modifiers) {
+void Config::read_access_modifiers(const rapidjson::Value &modifiers)
+{
     publicWord       = common::get_string(modifiers, "publicWord");
     protectedWord    = common::get_string(modifiers, "protectedWord");
     privateWord      = common::get_string(modifiers, "privateWord");
@@ -341,7 +356,8 @@ void Config::read_access_modifiers(const rapidjson::Value &modifiers) {
     accessModifStyle = common::get_string(modifiers, "accessModifStyle");
 }
 
-void Config::read_data_types(const rapidjson::Value &types) {
+void Config::read_data_types(const rapidjson::Value &types)
+{
     dynamicTypeWord      = common::get_string(types, "dynamicTypeWord");
     intTypeWord          = common::get_string(types, "intTypeWord");
     floatTypeWord        = common::get_string(types, "floatTypeWord");
@@ -354,7 +370,8 @@ void Config::read_data_types(const rapidjson::Value &types) {
     systemTypeWordStyle  = common::get_string(types, "systemTypeWordStyle");
 }
 
-void Config::read_objects(const rapidjson::Value &objects) {
+void Config::read_objects(const rapidjson::Value &objects)
+{
     scopeWord       = common::get_string(objects, "scopeWord");
     templateWord    = common::get_string(objects, "templateWord");
     classWord       = common::get_string(objects, "classWord");
@@ -369,7 +386,8 @@ void Config::read_objects(const rapidjson::Value &objects) {
     objectWordStyle = common::get_string(objects, "objectWordStyle");
 }
 
-void Config::read_conditions(const rapidjson::Value &conditions) {
+void Config::read_conditions(const rapidjson::Value &conditions)
+{
     ifWord             = common::get_string(conditions, "ifWord");
     elseifWord         = common::get_string(conditions, "elseifWord");
     elseWord           = common::get_string(conditions, "elseWord");
@@ -379,7 +397,8 @@ void Config::read_conditions(const rapidjson::Value &conditions) {
     conditionWordStyle = common::get_string(conditions, "conditionWordStyle");
 }
 
-void Config::read_loops(const rapidjson::Value &loops) {
+void Config::read_loops(const rapidjson::Value &loops)
+{
     doWord        = common::get_string(loops, "doWord");
     whileWord     = common::get_string(loops, "whileWord");
     forWord       = common::get_string(loops, "forWord");
@@ -387,7 +406,8 @@ void Config::read_loops(const rapidjson::Value &loops) {
     loopWordStyle = common::get_string(loops, "loopWordStyle");
 }
 
-void Config::read_other(const rapidjson::Value &other) {
+void Config::read_other(const rapidjson::Value &other)
+{
     returnWord     = common::get_string(other, "returnWord");
     continueWord   = common::get_string(other, "continueWord");
     breakWord      = common::get_string(other, "breakWord");
@@ -400,7 +420,8 @@ void Config::read_other(const rapidjson::Value &other) {
     otherExprStyle = common::get_string(other, "otherExprStyle");
 }
 
-void Config::read_support_expressions(const rapidjson::Value &expressions) {
+void Config::read_support_expressions(const rapidjson::Value &expressions)
+{
     constructorWord  = common::get_string(expressions, "constructorWord");
     destructorWord   = common::get_string(expressions, "destructorWord");
     methodWord       = common::get_string(expressions, "methodWord");
@@ -413,7 +434,8 @@ void Config::read_support_expressions(const rapidjson::Value &expressions) {
     supportExprStyle = common::get_string(expressions, "supportExprStyle");
 }
 
-void Config::write_code_structure(rapidjson::Value &structure, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_code_structure(rapidjson::Value &structure, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_int(structure, alloc, "tabulatorLength", tabulatorLength);
     common::add_bool(structure, alloc, "namespaceBlockBracketNewLine", namespaceBlockBracketNewLine);
     common::add_bool(structure, alloc, "useNamespaceTabulator", useNamespaceTabulator);
@@ -429,7 +451,8 @@ void Config::write_code_structure(rapidjson::Value &structure, rapidjson::Docume
     common::add_bool(structure, alloc, "catchConditionNewLine", catchConditionNewLine);
 }
 
-void Config::write_pseudocode_structure(rapidjson::Value &structure, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_pseudocode_structure(rapidjson::Value &structure, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_int(structure, alloc, "textMarginLeft", textMarginLeft);
     common::add_int(structure, alloc, "rowNumMarginLeft", rowNumMarginLeft);
     common::add_bool(structure, alloc, "shBrColors", shBrColors);
@@ -452,7 +475,8 @@ void Config::write_pseudocode_structure(rapidjson::Value &structure, rapidjson::
     common::add_bool(structure, alloc, "shFuncDefin", shFuncDefin);
 }
 
-void Config::write_pseudocode_text(rapidjson::Value &text, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_pseudocode_text(rapidjson::Value &text, rapidjson::Document::AllocatorType &alloc) const
+{
     this->write_general_text(common::add_object(text, alloc, "general"), alloc);
     this->write_symbols(common::add_object(text, alloc, "symbols"), alloc);
     this->write_values(common::add_object(text, alloc, "values"), alloc);
@@ -461,7 +485,8 @@ void Config::write_pseudocode_text(rapidjson::Value &text, rapidjson::Document::
     this->write_support_expressions(common::add_object(text, alloc, "supportExpressions"), alloc);
 }
 
-void Config::write_general_text(rapidjson::Value &text, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_general_text(rapidjson::Value &text, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_string(text, alloc, "unknownTypeWord", unknownTypeWord);
     common::add_string(text, alloc, "unknownExprWord", unknownExprWord);
     common::add_string(text, alloc, "unknownStmtWord", unknownStmtWord);
@@ -470,7 +495,8 @@ void Config::write_general_text(rapidjson::Value &text, rapidjson::Document::All
     common::add_string(text, alloc, "rowNumStyle", rowNumStyle);
 }
 
-void Config::write_symbols(rapidjson::Value &symbols, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_symbols(rapidjson::Value &symbols, rapidjson::Document::AllocatorType &alloc) const
+{
     rapidjson::Value &operators = common::add_object(symbols, alloc, "operators");
     common::add_string(operators, alloc, "pointerWord", pointerWord);
     common::add_string(operators, alloc, "assignWord", assignWord);
@@ -485,7 +511,8 @@ void Config::write_symbols(rapidjson::Value &symbols, rapidjson::Document::Alloc
     common::add_string(separators, alloc, "sepWordStyle", sepWordStyle);
 }
 
-void Config::write_values(rapidjson::Value &values, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_values(rapidjson::Value &values, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_string(values, alloc, "trueWord", trueWord);
     common::add_string(values, alloc, "falseWord", falseWord);
     common::add_string(values, alloc, "nullWord", nullWord);
@@ -494,7 +521,8 @@ void Config::write_values(rapidjson::Value &values, rapidjson::Document::Allocat
     common::add_string(values, alloc, "stringValueStyle", stringValueStyle);
 }
 
-void Config::write_reference_names(rapidjson::Value &names, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_reference_names(rapidjson::Value &names, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_string(names, alloc, "defaultRefNameStyle", defaultRefNameStyle);
     common::add_string(names, alloc, "templateNameStyle", templateNameStyle);
     common::add_string(names, alloc, "classNameStyle", classNameStyle);
@@ -508,7 +536,8 @@ void Config::write_reference_names(rapidjson::Value &names, rapidjson::Document:
     common::add_string(names, alloc, "paramVarNameStyle", paramVarNameStyle);
 }
 
-void Config::write_system_expressions(rapidjson::Value &expr, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_system_expressions(rapidjson::Value &expr, rapidjson::Document::AllocatorType &alloc) const
+{
     this->write_access_modifiers(common::add_object(expr, alloc, "accessModifiers"), alloc);
     this->write_data_types(common::add_object(expr, alloc, "dataTypes"), alloc);
     this->write_objects(common::add_object(expr, alloc, "objects"), alloc);
@@ -517,7 +546,8 @@ void Config::write_system_expressions(rapidjson::Value &expr, rapidjson::Documen
     this->write_other(common::add_object(expr, alloc, "other"), alloc);
 }
 
-void Config::write_access_modifiers(rapidjson::Value &modifiers, rapidjson::Document::AllocatorType& alloc) const {
+void Config::write_access_modifiers(rapidjson::Value &modifiers, rapidjson::Document::AllocatorType& alloc) const
+{
     common::add_string(modifiers, alloc, "publicWord", publicWord);
     common::add_string(modifiers, alloc, "protectedWord", protectedWord);
     common::add_string(modifiers, alloc, "privateWord", privateWord);
@@ -529,7 +559,8 @@ void Config::write_access_modifiers(rapidjson::Value &modifiers, rapidjson::Docu
     common::add_string(modifiers, alloc, "accessModifStyle", accessModifStyle);
 }
 
-void Config::write_data_types(rapidjson::Value &types, rapidjson::Document::AllocatorType& alloc) const {
+void Config::write_data_types(rapidjson::Value &types, rapidjson::Document::AllocatorType& alloc) const
+{
     common::add_string(types, alloc, "dynamicTypeWord", dynamicTypeWord);
     common::add_string(types, alloc, "intTypeWord", intTypeWord);
     common::add_string(types, alloc, "floatTypeWord", floatTypeWord);
@@ -542,7 +573,8 @@ void Config::write_data_types(rapidjson::Value &types, rapidjson::Document::Allo
     common::add_string(types, alloc, "systemTypeWordStyle", systemTypeWordStyle);
 }
 
-void Config::write_objects(rapidjson::Value &objects, rapidjson::Document::AllocatorType& alloc) const {
+void Config::write_objects(rapidjson::Value &objects, rapidjson::Document::AllocatorType& alloc) const
+{
     common::add_string(objects, alloc, "scopeWord", scopeWord);
     common::add_string(objects, alloc, "templateWord", templateWord);
     common::add_string(objects, alloc, "classWord", classWord);
@@ -557,7 +589,8 @@ void Config::write_objects(rapidjson::Value &objects, rapidjson::Document::Alloc
     common::add_string(objects, alloc, "objectWordStyle", objectWordStyle);
 }
 
-void Config::write_conditions(rapidjson::Value &conditions, rapidjson::Document::AllocatorType& alloc) const {
+void Config::write_conditions(rapidjson::Value &conditions, rapidjson::Document::AllocatorType& alloc) const
+{
     common::add_string(conditions, alloc, "ifWord", ifWord);
     common::add_string(conditions, alloc, "elseifWord", elseifWord);
     common::add_string(conditions, alloc, "elseWord", elseWord);
@@ -567,7 +600,8 @@ void Config::write_conditions(rapidjson::Value &conditions, rapidjson::Document:
     common::add_string(conditions, alloc, "conditionWordStyle", conditionWordStyle);
 }
 
-void Config::write_loops(rapidjson::Value &loops, rapidjson::Document::AllocatorType& alloc) const {
+void Config::write_loops(rapidjson::Value &loops, rapidjson::Document::AllocatorType& alloc) const
+{
     common::add_string(loops, alloc, "doWord", doWord);
     common::add_string(loops, alloc, "whileWord", whileWord);
     common::add_string(loops, alloc, "forWord", forWord);
@@ -575,7 +609,8 @@ void Config::write_loops(rapidjson::Value &loops, rapidjson::Document::Allocator
     common::add_string(loops, alloc, "loopWordStyle", loopWordStyle);
 }
 
-void Config::write_other(rapidjson::Value &other, rapidjson::Document::AllocatorType& alloc) const {
+void Config::write_other(rapidjson::Value &other, rapidjson::Document::AllocatorType& alloc) const
+{
     common::add_string(other, alloc, "returnWord", returnWord);
     common::add_string(other, alloc, "continueWord", continueWord);
     common::add_string(other, alloc, "breakWord", breakWord);
@@ -588,7 +623,8 @@ void Config::write_other(rapidjson::Value &other, rapidjson::Document::Allocator
     common::add_string(other, alloc, "otherExprStyle", otherExprStyle);
 }
 
-void Config::write_support_expressions(rapidjson::Value &expr, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_support_expressions(rapidjson::Value &expr, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_string(expr, alloc, "constructorWord", constructorWord);
     common::add_string(expr, alloc, "destructorWord", destructorWord);
     common::add_string(expr, alloc, "methodWord", methodWord);
@@ -601,11 +637,9 @@ void Config::write_support_expressions(rapidjson::Value &expr, rapidjson::Docume
     common::add_string(expr, alloc, "supportExprStyle", supportExprStyle);
 }
 
-void Config::write_output_settings(rapidjson::Value &settings, rapidjson::Document::AllocatorType &alloc) const {
+void Config::write_output_settings(rapidjson::Value &settings, rapidjson::Document::AllocatorType &alloc) const
+{
     common::add_string(settings, alloc, "fileName", fileName);
     common::add_string(settings, alloc, "filePath", filePath);
     common::add_string(settings, alloc, "fileFormat", fileFormat);
 }
-
-
-} // namespace astfri::text
