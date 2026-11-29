@@ -286,7 +286,9 @@ void PseudocodeVisitor::reset()
     m_isMethodCall = false;
     m_isConstructorCall = false;
 }
+#pragma endregion
 
+#pragma region block elements
 void PseudocodeVisitor::visit_condition(Expr* expr)
 {
     m_builder.write_left_bracket("(");

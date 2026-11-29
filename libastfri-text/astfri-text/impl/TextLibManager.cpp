@@ -1,7 +1,4 @@
 #include <astfri-text/TextLibManager.hpp>
-#include <astfri-text/impl/pseudocode/HtmlTextBuilder.hpp>
-#include <astfri-text/impl/pseudocode/PlainTextBuilder.hpp>
-#include <astfri-text/impl/pseudocode/PseudocodeVisitor.hpp>
 
 using namespace astfri::text;
 
@@ -37,8 +34,8 @@ void TextLibManager::process_ast(Config cfg, TranslationUnit const& root, std::o
 
 void TextLibManager::process_ast(Config cfg, TranslationUnit const& root, std::ostream* ost)
 {
-    AbstractBuilder* builder = nullptr;
-    AbstractVisitor* visitor = nullptr;
+    TextBuilder* builder = nullptr;
+    AbstractTextVisitor* visitor = nullptr;
     if (cfg.fileFormat == "c++")
     {
     }
@@ -47,7 +44,7 @@ void TextLibManager::process_ast(Config cfg, TranslationUnit const& root, std::o
     }
     else if (cfg.fileFormat == "html")
     {
-        builder = new HtmlTextBuilder(cfg);
+        builder = new HtmlBuilder(cfg);
         visitor = new PseudocodeVisitor(static_cast<PlainTextBuilder&>(*builder), cfg);
     }
     else
@@ -55,29 +52,29 @@ void TextLibManager::process_ast(Config cfg, TranslationUnit const& root, std::o
         builder = new PlainTextBuilder(cfg);
         visitor = new PseudocodeVisitor(static_cast<PlainTextBuilder&>(*builder), cfg);
     }
-    visitor->accept_node(const_cast<TranslationUnit*>(&root));
+    visitor->visit(root);
     Exporter exporter(cfg);
-    exporter.export_file(builder->get_builded_text(), ost);
+    exporter.export_file(builder->get_text(), ost);
     delete builder;
     delete visitor;
 }
 
 void TextLibManager::process_and_export_ast(TranslationUnit const& root, std::ostream* ost)
 {
-    m_visitor->accept_node(const_cast<TranslationUnit*>(&root));
+    m_visitor->visit(root);
     export_ast(ost);
 }
 
 void TextLibManager::process_ast(TranslationUnit const& root)
 {
-    m_visitor->accept_node(const_cast<TranslationUnit*>(&root));
+    m_visitor->visit(root);
 }
 
 void TextLibManager::export_ast(std::ostream* ost)
 {
-    m_exporter.export_file(m_builder->get_builded_text(), ost);
-    m_builder->reset_builder();
-    m_visitor->reset_visitor();
+    m_exporter.export_file(m_builder->get_text(), ost);
+    m_builder->reset();
+    m_visitor->reset();
 }
 
 void TextLibManager::change_output_format(TextOutputFormat const& format)
@@ -128,7 +125,7 @@ void TextLibManager::change_output_format(std::string_view format)
     else if (format == "html")
     {
         m_config.fileFormat = "html";
-        m_builder = new HtmlTextBuilder(m_config);
+        m_builder = new HtmlBuilder(m_config);
         m_visitor = new PseudocodeVisitor(static_cast<PlainTextBuilder&>(*m_builder), m_config);
     }
     else

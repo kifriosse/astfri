@@ -1,8 +1,7 @@
 #ifndef LIBASTFRI_TEXT_TEXT_LIB_MANAGER
 #define LIBASTFRI_TEXT_TEXT_LIB_MANAGER
 
-#include <astfri-text/impl/AbstractVisitor.hpp>
-#include <astfri-text/impl/Exporter.hpp>
+#include <astfri-text/impl/pseudocode/PseudocodeObjects.hpp>
 
 namespace astfri::text
 {
@@ -18,8 +17,8 @@ namespace astfri::text
     {
         Config m_config;
         Exporter m_exporter;
-        AbstractBuilder* m_builder;
-        AbstractVisitor* m_visitor;
+        TextBuilder* m_builder;
+        AbstractTextVisitor* m_visitor;
     public:
         explicit TextLibManager();
         ~TextLibManager();
