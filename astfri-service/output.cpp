@@ -67,8 +67,7 @@ void write_output(
             manager.change_output_format(astfri::text::TextOutputFormat::TxtPseudocode);
             break;
         case OutputType::Text_JavaCode:
-            manager.change_output_format(astfri::text::TextOutputFormat::JavaCode);
-            break;
+            throw std::runtime_error("Java code output is not implemented");
         default:
             break;
         }
