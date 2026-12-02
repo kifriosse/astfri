@@ -1,11 +1,12 @@
 #ifndef ASTFRI_IMPL_STMT_DEF_HPP
 #define ASTFRI_IMPL_STMT_DEF_HPP
 
-#include <astfri/impl/tools/ReqPtr.hpp>
-#include <astfri/impl/tools/OptPtr.hpp>
 #include <astfri/impl/ASTNode.hpp>
-#include <astfri/impl/StmtKind.hpp>
-#include <astfri/impl/TypeDef.hpp>
+#include <astfri/impl/ExprFwd.hpp>
+#include <astfri/impl/StmtFwd.hpp>
+#include <astfri/impl/TypeFwd.hpp>
+#include <astfri/impl/TypeInfo.hpp>
+#include <astfri/impl/Visitor.hpp>
 
 #include <string>
 #include <vector>
@@ -17,19 +18,9 @@ namespace astfri {
 /**
  * @brief Base for all statements.
  */
-struct Stmt : detail::ASTNode<StmtKind> {
+struct Stmt : ASTNode {
 };
-
-
-/**
- * @brief Helper CRTP base. Indirectly inherits @c SelfType from @c Stmt.
- *
- * See @c MakeA doc for more details.
- *
- * @tparam SelfType child class type.
- */
-template<typename SelfType>
-using MakeAStmt = detail::MakeA<Stmt, SelfType>;
+ASTFRI_REGISTER_TYPE(Stmt,ASTNode)
 
 
 /**
@@ -89,22 +80,27 @@ struct VarDefStmt : Stmt {
     Type *type{nullptr};
     Expr *initializer{nullptr};
 };
+ASTFRI_REGISTER_TYPE(VarDefStmt,Stmt)
 
 
 /**
- * @brief TODO
- */
+* @brief TODO
+*/
 struct LocalVarDefStmt : VarDefStmt {
-    ASTFRI_ADD_NODE_CONSTRUCTOR(LocalVarDefStmt)
+    LocalVarDefStmt();
 };
+ASTFRI_REGISTER_TYPE(LocalVarDefStmt,VarDefStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(LocalVarDefStmt)
 
 
 /**
  * @brief TODO
  */
 struct ParamVarDefStmt : VarDefStmt {
-    ASTFRI_ADD_NODE_CONSTRUCTOR(ParamVarDefStmt)
+    ParamVarDefStmt();
 };
+ASTFRI_REGISTER_TYPE(ParamVarDefStmt,VarDefStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ParamVarDefStmt)
 
 
 /**
@@ -113,16 +109,21 @@ struct ParamVarDefStmt : VarDefStmt {
 struct MemberVarDefStmt : VarDefStmt {
     AccessModifier access{AccessModifier::UNINITIALIZED};
     Staticity staticity{Staticity::UNINITIALIZED};
-    ASTFRI_ADD_NODE_CONSTRUCTOR(MemberVarDefStmt)
+
+    MemberVarDefStmt();
 };
+ASTFRI_REGISTER_TYPE(MemberVarDefStmt,VarDefStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(MemberVarDefStmt)
 
 
 /**
  * @brief TODO
  */
 struct GlobalVarDefStmt : VarDefStmt {
-    ASTFRI_ADD_NODE_CONSTRUCTOR(GlobalVarDefStmt)
+    GlobalVarDefStmt();
 };
+ASTFRI_REGISTER_TYPE(GlobalVarDefStmt,VarDefStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(GlobalVarDefStmt)
 
 
 /**
@@ -140,65 +141,88 @@ struct GlobalVarDefStmt : VarDefStmt {
      `-IntLiteralExpr(10)
  * @endcode
  */
-struct MultiVarDefStmt : MakeAStmt<MultiVarDefStmt> {
+struct MultiVarDefStmt : Stmt {
     std::vector<VarDefStmt*> defs{};
+
+    MultiVarDefStmt();
 };
+ASTFRI_REGISTER_TYPE(MultiVarDefStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(MultiVarDefStmt)
 
 
 /**
  * @brief TODO
  */
-struct FunctionDefStmt : MakeAStmt<FunctionDefStmt> {
+struct FunctionDefStmt : Stmt {
     std::string name{};
     std::vector<ParamVarDefStmt*> params{};
     Type* retType{nullptr};
     CompoundStmt* body{nullptr};
+
+    FunctionDefStmt();
 };
+ASTFRI_REGISTER_TYPE(FunctionDefStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(FunctionDefStmt)
 
 
 /**
  * @brief TODO
  */
-struct MethodDefStmt : MakeAStmt<MethodDefStmt> {
+struct MethodDefStmt : Stmt {
     Stmt* owner{nullptr}; // TODO ClassType or Interface, variant?
     FunctionDefStmt* func{nullptr};
     AccessModifier access{AccessModifier::Public};
     Virtuality virtuality{Virtuality::NotVirtual};
-    Staticity staticity;
+    Staticity staticity{Staticity::NonStatic};
+
+    MethodDefStmt();
 };
+ASTFRI_REGISTER_TYPE(MethodDefStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(MethodDefStmt)
 
 
 /**
  * @brief Initializer of a base class called at the begining of a constructor
  */
-struct BaseInitializerStmt : MakeAStmt<BaseInitializerStmt> {
-    [[deprecated]] std::string base_{}; // TODO type
+struct BaseInitializerStmt : Stmt {
     ClassType* type{nullptr};
     std::vector<Expr*> args{};
+
+    BaseInitializerStmt();
 };
+ASTFRI_REGISTER_TYPE(BaseInitializerStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(BaseInitializerStmt)
 
 
 /**
  * @brief TODO
  */
-struct SelfInitializerStmt : MakeAStmt<SelfInitializerStmt> {
+struct SelfInitializerStmt : Stmt {
     std::vector<Expr*> args{};
+
+    SelfInitializerStmt();
 };
+ASTFRI_REGISTER_TYPE(SelfInitializerStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(SelfInitializerStmt)
 
 
 /**
  * @brief TODO
  */
-struct MemberInitializerStmt : MakeAStmt<MemberInitializerStmt> {
+struct MemberInitializerStmt : Stmt {
     MemberVarDefStmt *member{nullptr};
-    std::vector<Expr*> args{nullptr};
+    std::vector<Expr*> args{};
+
+    MemberInitializerStmt();
 };
+ASTFRI_REGISTER_TYPE(MemberInitializerStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(MemberInitializerStmt)
 
 
 /**
  * @brief TODO
  */
-struct ConstructorDefStmt : MakeAStmt<ConstructorDefStmt> {
+struct ConstructorDefStmt : Stmt {
     ClassDefStmt* owner{nullptr};
     std::vector<ParamVarDefStmt*> params{};
     std::vector<BaseInitializerStmt*> baseInit{};
@@ -206,26 +230,38 @@ struct ConstructorDefStmt : MakeAStmt<ConstructorDefStmt> {
     std::vector<MemberInitializerStmt*> memberInitializers{};
     CompoundStmt* body{nullptr};
     AccessModifier access{AccessModifier::UNINITIALIZED};
+
+    ConstructorDefStmt();
 };
+ASTFRI_REGISTER_TYPE(ConstructorDefStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ConstructorDefStmt)
 
 
 /**
  * @brief Definition of a descructor
  */
-struct DestructorDefStmt : MakeAStmt<DestructorDefStmt> {
+struct DestructorDefStmt : Stmt {
     ClassDefStmt* owner{nullptr};
     CompoundStmt* body{nullptr};
+
+    DestructorDefStmt();
 };
+ASTFRI_REGISTER_TYPE(DestructorDefStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(DestructorDefStmt)
 
 
 /**
  * @brief TODO
  */
-struct GenericParam : MakeAStmt<GenericParam> {
+struct GenericParam : Stmt {
     // TODO later, this could be pointer to a concept
     std::string constraint{};
     std::string name{};
+
+    GenericParam();
 };
+ASTFRI_REGISTER_TYPE(GenericParam,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(GenericParam)
 
 
 /**
@@ -233,9 +269,9 @@ struct GenericParam : MakeAStmt<GenericParam> {
  * @brief Common base for Class and Interface
  * In the future, it could also be used for union or strong type alias
  */
-struct UserTypeDefStmt : Stmt {
-    [[deprecated]] std::string name{};
-};
+struct [[deprecated]] UserTypeDefStmt : Stmt { };
+ASTFRI_REGISTER_TYPE(UserTypeDefStmt,Stmt)
+
 
 /**
  * @brief TODO
@@ -245,8 +281,12 @@ struct InterfaceDefStmt : UserTypeDefStmt {
     std::vector<MethodDefStmt*> methods{};
     std::vector<GenericParam*> tparams{};
     std::vector<InterfaceDefStmt*> bases{};
-    ASTFRI_ADD_NODE_CONSTRUCTOR(InterfaceDefStmt)
+
+    InterfaceDefStmt();
 };
+ASTFRI_REGISTER_TYPE(InterfaceDefStmt,UserTypeDefStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(InterfaceDefStmt)
+
 
 /**
  * @brief TODO
@@ -261,152 +301,275 @@ struct ClassDefStmt : UserTypeDefStmt {
     std::vector<InterfaceDefStmt*> interfaces{}; // TODO IntefaceType
     std::vector<ClassDefStmt*> bases{};          // TODO ClassType
     // TODO incomplete bases
-    ASTFRI_ADD_NODE_CONSTRUCTOR(ClassDefStmt)
+
+    ClassDefStmt();
 };
+ASTFRI_REGISTER_TYPE(ClassDefStmt,UserTypeDefStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ClassDefStmt)
+
 
 /**
  * @brief TODO
  */
-struct CompoundStmt : MakeAStmt<CompoundStmt> {
+struct CompoundStmt : Stmt {
     std::vector<Stmt*> stmts{};
+
+    CompoundStmt();
 };
+ASTFRI_REGISTER_TYPE(CompoundStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(CompoundStmt)
+
 
 /**
  * @brief TODO
  */
-struct ReturnStmt : MakeAStmt<ReturnStmt> {
+struct ReturnStmt : Stmt {
     Expr* val{nullptr};
+
+    ReturnStmt();
 };
+ASTFRI_REGISTER_TYPE(ReturnStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ReturnStmt)
+
 
 /**
  * @brief TODO
  */
-struct ExprStmt : MakeAStmt<ExprStmt> {
+struct ExprStmt : Stmt {
     Expr* expr {nullptr};
+
+    ExprStmt();
 };
+ASTFRI_REGISTER_TYPE(ExprStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ExprStmt)
+
 
 /**
  * @brief TODO
  */
-struct IfStmt : MakeAStmt<IfStmt> {
+struct IfStmt : Stmt {
     Expr *cond{nullptr};
     Stmt *iftrue{nullptr};
     Stmt *iffalse{nullptr};
     // ReqPtr<Expr> cond;
     // ReqPtr<Stmt> iftrue;
     // OptPtr<Stmt> iffalse;
+
+    IfStmt();
 };
+ASTFRI_REGISTER_TYPE(IfStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(IfStmt)
+
+
+/**
+ * @brief Base class for all label statements
+ */
+struct LabelStmt : Stmt { };
+ASTFRI_REGISTER_TYPE(LabelStmt,Stmt)
+
+
+/**
+ * @brief Standard goto label (also used for java labels)
+ */
+struct GotoLabelStmt : LabelStmt {
+    std::string name;
+
+    GotoLabelStmt();
+};
+ASTFRI_REGISTER_TYPE(GotoLabelStmt,LabelStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(GotoLabelStmt)
+
+
+/**
+ * @brief Goto statement used to jump to a label
+ */
+struct GotoStmt : Stmt {
+    LabelStmt *label{nullptr};
+
+    GotoStmt();
+};
+ASTFRI_REGISTER_TYPE(GotoStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(GotoStmt)
+
 
 /**
  * @brief Case option in switch statement
  */
-struct CaseStmt : MakeAStmt<CaseStmt> {
-    Stmt *body{nullptr};
+struct CaseStmt : LabelStmt {
+    [[deprecated]] Stmt *body{nullptr};
     std::vector<Expr*> exprs{};
+
+    CaseStmt();
 };
+ASTFRI_REGISTER_TYPE(CaseStmt,LabelStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(CaseStmt)
+
 
 /**
  * @brief Default option in switch statement
  */
-struct DefaultCaseStmt : MakeAStmt<DefaultCaseStmt> {
-    Stmt *body{nullptr};
+struct DefaultCaseStmt : LabelStmt {
+    [[deprecated]] Stmt *body{nullptr};
+
+    DefaultCaseStmt();
 };
+ASTFRI_REGISTER_TYPE(DefaultCaseStmt,LabelStmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(DefaultCaseStmt)
+
 
 /**
  * @brief TODO
  */
-struct SwitchStmt : MakeAStmt<SwitchStmt> {
+struct SwitchStmt : Stmt {
+    [[deprecated]] DefaultCaseStmt *defaultCase{nullptr};
+    [[deprecated]] std::vector<CaseStmt*> cases{};
     Expr *expr{nullptr};
-    DefaultCaseStmt *defaultCase{nullptr};
-    std::vector<CaseStmt*> cases{};
+    CompoundStmt* body{nullptr};
+
+    SwitchStmt();
 };
+ASTFRI_REGISTER_TYPE(SwitchStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(SwitchStmt)
+
 
 /**
  * @brief TODO
  */
-struct WhileStmt : MakeAStmt<WhileStmt> {
+struct WhileStmt : Stmt {
     Expr *cond{nullptr};
     Stmt *body{nullptr};
+
+    WhileStmt();
 };
+ASTFRI_REGISTER_TYPE(WhileStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(WhileStmt)
+
 
 /**
  * @brief TODO
  */
-struct DoWhileStmt : MakeAStmt<DoWhileStmt> {
+struct DoWhileStmt : Stmt {
     Expr *cond{nullptr};
     Stmt *body{nullptr};
+
+    DoWhileStmt();
 };
+ASTFRI_REGISTER_TYPE(DoWhileStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(DoWhileStmt)
+
 
 /**
  * @brief TODO
  */
-struct ForStmt : MakeAStmt<ForStmt> {
+struct ForStmt : Stmt {
     Stmt *init{nullptr};
     Expr *cond{nullptr};
     Stmt *step{nullptr};
     Stmt *body{nullptr};
+
+    ForStmt();
 };
+ASTFRI_REGISTER_TYPE(ForStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ForStmt)
+
 
 /**
  * @brief TODO
  */
-struct ForEachStmt : MakeAStmt<ForEachStmt> {
+struct ForEachStmt : Stmt {
     LocalVarDefStmt *var{nullptr};
     Expr *container{nullptr};
     Stmt *body{nullptr};
+
+    ForEachStmt();
 };
+ASTFRI_REGISTER_TYPE(ForEachStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ForEachStmt)
+
 
 /**
  * @brief TODO
  */
-struct ThrowStmt : MakeAStmt<ThrowStmt> {
+struct ThrowStmt : Stmt {
     Expr *val{nullptr};
+
+    ThrowStmt();
 };
+ASTFRI_REGISTER_TYPE(ThrowStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ThrowStmt)
+
 
 /**
  * @brief TODO
  */
-struct CatchStmt : MakeAStmt<CatchStmt> {
+struct CatchStmt : Stmt {
     LocalVarDefStmt *param{nullptr};
     Stmt *body{nullptr};
+
+    CatchStmt();
 };
+ASTFRI_REGISTER_TYPE(CatchStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(CatchStmt)
+
 
 /**
  * @brief TODO
  */
-struct TryStmt : MakeAStmt<TryStmt> {
+struct TryStmt : Stmt {
     Stmt *body{nullptr};
     Stmt *finally{nullptr};
     std::vector<CatchStmt*> catches{};
+
+    TryStmt();
 };
+ASTFRI_REGISTER_TYPE(TryStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(TryStmt)
+
 
 /**
  * @brief Break statement used to terminate a loop
  */
-struct BreakStmt : MakeAStmt<BreakStmt> {
+struct BreakStmt : Stmt {
+    BreakStmt();
 };
+ASTFRI_REGISTER_TYPE(BreakStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(BreakStmt)
+
 
 /**
  * @brief Continue statement used to skip rest of a loop
  */
-struct ContinueStmt : MakeAStmt<ContinueStmt> {
+struct ContinueStmt : Stmt {
+    ContinueStmt();
 };
+ASTFRI_REGISTER_TYPE(ContinueStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(ContinueStmt)
+
 
 /**
  * @brief TODO
  */
-struct UnknownStmt : MakeAStmt<UnknownStmt> {
+struct UnknownStmt : Stmt {
+    UnknownStmt();
 };
+ASTFRI_REGISTER_TYPE(UnknownStmt,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(UnknownStmt)
+
 
 /**
  * @brief TODO
  */
-struct TranslationUnit : MakeAStmt<TranslationUnit> {
+struct TranslationUnit : Stmt {
     std::vector<ClassDefStmt*> classes{};
     std::vector<InterfaceDefStmt*> interfaces{};
     std::vector<FunctionDefStmt*> functions{};
     std::vector<GlobalVarDefStmt*> globals{};
+    std::vector<Stmt*> content{};
+
+    TranslationUnit();
 };
+ASTFRI_REGISTER_TYPE(TranslationUnit,Stmt)
+ASTFRI_ADD_NODE_CONSTRUCTOR(TranslationUnit)
 
 
 } // namespace astfri
