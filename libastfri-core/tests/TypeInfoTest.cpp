@@ -12,18 +12,18 @@ TEST_CASE( "Type queries", "[type-info]" ) {
     Expr *const base = f.mk_base();
 
     SECTION("is_a true") {
-      REQUIRE(is_a<ThisExpr>(self));
+      REQUIRE(is<ThisExpr>(self));
     }
 
     SECTION("as_a true") {
-      REQUIRE(as_a<ThisExpr>(self) == self);
+      REQUIRE(as<ThisExpr>(self) == self);
     }
 
     SECTION("is_a false") {
-      REQUIRE_FALSE(is_a<ThisExpr>(base));
+      REQUIRE_FALSE(is<ThisExpr>(base));
     }
 
     SECTION("as_a false") {
-      REQUIRE(as_a<ThisExpr>(base) != base);
+      REQUIRE(as<ThisExpr>(base) != base);
     }
 }

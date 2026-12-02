@@ -23,7 +23,7 @@ fi
 MODE=$1
 
 # Branches
-BRANCHES="dev-ab dev-ak dev-jr dev-mb dev-mm dev-mp"
+BRANCHES="dev-ab dev-ak dev-jr dev-mb dev-mm dev-mp dev-lk"
 
 if [ "$MODE" = "pull" ]; then    # pull
   heading "# Pulling changes"
