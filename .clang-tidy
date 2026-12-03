@@ -1,0 +1,34 @@
+Checks: >
+  -*,
+  readability-identifier-naming
+
+CheckOptions:
+  # Classes and structs: UpperCamelCase
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+
+  # Functions & class methods: snake_case
+  - key: readability-identifier-naming.FunctionCase
+    value: snake_case
+  - key: readability-identifier-naming.MethodCase
+    value: snake_case
+
+  # Local/parameter/other variables: lowerCamelCase
+  - key: readability-identifier-naming.VariableCase
+    value: camelBack
+
+  # ALL non-static member variables: m_ + lowerCamelCase
+  - key: readability-identifier-naming.PrivateMemberPrefix
+    value: m_
+  - key: readability-identifier-naming.ProtectedMemberPrefix
+    value: ""
+  - key: readability-identifier-naming.PublicMemberPrefix
+    value: ""
+
+  # Static class/struct members
+  - key: readability-identifier-naming.ClassMemberPrefix
+    value: m_
+  - key: readability-identifier-naming.ClassMemberCase
+    value: camelBack
