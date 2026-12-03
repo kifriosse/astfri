@@ -245,7 +245,7 @@ Stmt* SrcCodeTransformer::visit_method_def(SrcCodeTransformer* self, const TSNod
     if (methodMeta && methodMeta->methodDef) {
         auto& methodDef = methodMeta->methodDef;
         self->semContext_.enter_scope();
-        self->semContext_.reg_return(methodDef->func->retType);
+        self->semContext_.reg_return(methodDef->func->returnType);
 
         for (auto& [paramDef, nParam, nInit] : methodMeta->params) {
             if (! ts_node_is_null(nInit)) {
@@ -287,7 +287,7 @@ Stmt* SrcCodeTransformer::visit_func_stmt(SrcCodeTransformer* self, const TSNode
         return self->make_func_stmt(node, false);
 
     self->semContext_.enter_scope();
-    self->semContext_.reg_return(funcMeta->funcDef->retType);
+    self->semContext_.reg_return(funcMeta->funcDef->returnType);
     for (const auto& paramMeta : funcMeta->params) {
         const TSNode nInit = paramMeta.nInit;
         if (! ts_node_is_null(nInit)) {

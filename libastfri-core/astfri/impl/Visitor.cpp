@@ -516,11 +516,11 @@ void PostOrderVisitor::visit(const LambdaExpr &expr) {
     if (expr.returnType) {
         expr.returnType->accept(*this);
     }
-    if (expr.body) {
-        expr.body->accept(*this);
-    }
     for (auto *item : expr.params) {
         item->accept(*this);
+    }
+    if (expr.body) {
+        expr.body->accept(*this);
     }
     this->process(expr);
     this->on_exit(expr);
@@ -806,11 +806,11 @@ void PostOrderVisitor::visit(const GlobalVarDefStmt &stmt) {
 
 void PostOrderVisitor::visit(const FunctionDefStmt &stmt) {
     this->on_enter(stmt);
+    if (stmt.returnType) {
+        stmt.returnType->accept(*this);
+    }
     for (auto *item : stmt.params) {
         item->accept(*this);
-    }
-    if (stmt.retType) {
-        stmt.retType->accept(*this);
     }
     if (stmt.body) {
         stmt.body->accept(*this);

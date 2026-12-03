@@ -393,7 +393,20 @@ ASTFRI_ADD_NODE_CONSTRUCTOR(MethodCallExpr)
  * @brief Represents an invocation of a lambda expression.
  */
 struct LambdaCallExpr : Expr {
+    /**
+     * @brief Lambda that is being called.
+     * This can be, for example, @c LocalVarRef:
+     * @code
+     * auto f = [&a](int x) { a = x; };
+     * f(2);
+     * @endcode
+     * In the example, this would be @c LocalVarRef referencing @c f .
+     */
     Expr* lambda{nullptr};
+
+    /**
+     * @brief Standard arguments, e.g. in `f(2, "asd")` they are`2` and `"asd"`.
+     */
     std::vector<Expr*> args{};
 
     LambdaCallExpr();

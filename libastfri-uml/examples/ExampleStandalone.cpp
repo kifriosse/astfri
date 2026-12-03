@@ -90,7 +90,7 @@ astfri::TranslationUnit prepareTU() {
 
     auto func      = statements.mk_function_def();
     func->name     = "foo";
-    func->retType  = types.mk_indirect(types.mk_class("Bar", astfri::mk_scope()));
+    func->returnType  = types.mk_indirect(types.mk_class("Bar", astfri::mk_scope()));
     std::vector<astfri::ParamVarDefStmt*> params;
     params.push_back(statements.mk_param_var_def("number", types.mk_int(), nullptr));
     func->params = params;

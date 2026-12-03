@@ -260,7 +260,7 @@ void PseudocodeVisitor::visit(const FunctionDefStmt& stmt)
     m_builder.write_space();
     m_builder.write_function_name(stmt.name);
     process_params_or_args(stmt.params, false);
-    process_return_type(stmt.retType);
+    process_return_type(stmt.returnType);
     if (m_config.shFuncDefin)
     {
         process_body(stmt.body, m_config.functionBlockBracketNewLine);
@@ -321,7 +321,7 @@ void PseudocodeVisitor::visit(const MethodDefStmt& stmt)
     }
     m_builder.write_method_name(stmt.func->name);
     process_params_or_args(stmt.func->params, false);
-    process_return_type(stmt.func->retType);
+    process_return_type(stmt.func->returnType);
     process_body(stmt.func->body, m_config.functionBlockBracketNewLine);
 }
 
@@ -748,7 +748,7 @@ void PseudocodeVisitor::process_method(std::vector<MethodDefStmt*>& meth)
         }
         m_builder.write_method_name(meth.at(i)->func->name);
         process_params_or_args(meth.at(i)->func->params, false);
-        process_return_type(meth.at(i)->func->retType);
+        process_return_type(meth.at(i)->func->returnType);
         m_builder.write_new_line();
     }
     m_builder.decrease_indentation();

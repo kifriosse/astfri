@@ -156,7 +156,7 @@ ASTFRI_ADD_NODE_CONSTRUCTOR(MultiVarDefStmt)
 struct FunctionDefStmt : Stmt {
     std::string name{};
     std::vector<ParamVarDefStmt*> params{};
-    Type* retType{nullptr};
+    Type* returnType{nullptr};
     CompoundStmt* body{nullptr};
 
     FunctionDefStmt();
