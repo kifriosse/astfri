@@ -1,5 +1,5 @@
 #ifndef ASTFRI_IMPL_TYPES_PTR_HPP
-#    include <astfri/impl/tools/Ptr.hpp>
+#    include <astfri/impl/tools/SumPtr.hpp>
 #endif
 
 #include <astfri/impl/tools/Exceptions.hpp>
@@ -12,17 +12,17 @@ namespace tp {
 
 
 template<IsASTNode... Ts>
-SumPtr<Ts...>::SumPtr() : m_ptr(nullptr) {
+constexpr SumPtr<Ts...>::SumPtr() : m_ptr(nullptr) {
 }
 
 template<IsASTNode... Ts>
 template<IsOneOf<Ts...> T>
-SumPtr<Ts...>::SumPtr(T *ptr) : m_ptr(ptr) {
+constexpr SumPtr<Ts...>::SumPtr(T *ptr) : m_ptr(ptr) {
     check_null(ptr);
 }
 
 template<IsASTNode... Ts>
-void SumPtr<Ts...>::check_null(ASTNode *ptr) {
+constexpr void SumPtr<Ts...>::check_null(ASTNode *ptr) {
     if (ptr == nullptr) {
         throw UninitializedException();
     }
@@ -30,37 +30,44 @@ void SumPtr<Ts...>::check_null(ASTNode *ptr) {
 
 template<IsASTNode... Ts>
 template<IsOneOf<Ts...> T>
-SumPtr<Ts...> &SumPtr<Ts...>::operator=(T *ptr) {
+constexpr SumPtr<Ts...> &SumPtr<Ts...>::operator=(T *ptr) {
     check_null(ptr);
     m_ptr = ptr;
     return *this;
 }
 
+// as() and is() are not constexpr: they rely on astfri::as / astfri::is,
+// which read the runtime type tag through non-constexpr ASTNode::type().
+// we should settle this somehow...
+
 template<IsASTNode... Ts>
 template<IsOneOf<Ts...> T>
 const T *SumPtr<Ts...>::as() const {
-    return as<T>(m_ptr);
+    check_null(m_ptr);
+    return ::astfri::as<T>(m_ptr);
 }
 
 template<IsASTNode... Ts>
 template<IsOneOf<Ts...> T>
 T *SumPtr<Ts...>::as() {
-    return as<T>(m_ptr);
+    check_null(m_ptr);
+    return ::astfri::as<T>(m_ptr);
 }
 
 template<IsASTNode... Ts>
 template<IsOneOf<Ts...> T>
 bool SumPtr<Ts...>::is() const {
-    return is<T>(m_ptr);
+    check_null(m_ptr);
+    return ::astfri::is<T>(m_ptr);
 }
 
 template<IsASTNode... Ts>
-bool SumPtr<Ts...>::operator==(const SumPtr &other) const {
+constexpr bool SumPtr<Ts...>::operator==(const SumPtr &other) const {
     return m_ptr == other.m_ptr;
 }
 
 template<IsASTNode... Ts>
-bool SumPtr<Ts...>::operator!=(const SumPtr &other) const {
+constexpr bool SumPtr<Ts...>::operator!=(const SumPtr &other) const {
     return !(*this == other);
 }
 

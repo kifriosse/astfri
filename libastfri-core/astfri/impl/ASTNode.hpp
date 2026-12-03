@@ -61,9 +61,6 @@ protected:
 
 
 /**
- * @brief Adds a constructor that calls intialize.
- */
-/**
  * @brief Adds a constructor definition that initializes ASTNode.
  *
  * Initializes @c m_type member of the @c ASTNode base.

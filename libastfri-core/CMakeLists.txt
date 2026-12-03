@@ -36,7 +36,7 @@ target_sources(astfri-core
       astfri/impl/tools/OptPtr.inl
       astfri/impl/tools/ReqPtr.hpp
       astfri/impl/tools/ReqPtr.inl
-      astfri/impl/tools/PtrVariant.hpp
+      astfri/impl/tools/SumPtr.hpp
 )
 
 target_compile_definitions(astfri-core PUBLIC ASTFRI_VERSION="${ASTFRI_VERSION}")

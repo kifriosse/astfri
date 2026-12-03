@@ -7,6 +7,7 @@ target_sources(astfri-core-tests PRIVATE
   TypeFactoryTest.cpp
   TypeInfoTest.cpp
   OptPtrTest.cpp
+  PtrTest.cpp
   ReqPtrTest.cpp
   TypeInfoTest.cpp
 )

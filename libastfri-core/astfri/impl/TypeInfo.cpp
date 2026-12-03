@@ -29,6 +29,7 @@ constexpr void init_base_list_impl(base_list_t &list) {
 
 constexpr base_list_t create_base_list() {
     base_list_t list{};
+    list.bases[0] = ASTNodeType::NO_TYPE;
     init_base_list_impl<1>(list);
     return list;
 }
