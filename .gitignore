@@ -5,3 +5,5 @@ external/bin/
 .vscode/ltex.*
 .vscode/settings.json
 .idea/
+obj/
+bin/
