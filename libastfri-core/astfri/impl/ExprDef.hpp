@@ -500,14 +500,14 @@ ASTFRI_ADD_NODE_CONSTRUCTOR(BracketExpr)
  * CreateUser(username: "alice", age: 30, isAdmin: true);
  * @endcode
  */
-struct NamedExpr : Expr {
+struct NamedParamExpr : Expr {
     std::string name{};
     Expr* expr{nullptr};
 
-    NamedExpr();
+    NamedParamExpr();
 };
-ASTFRI_REGISTER_TYPE(NamedExpr,Expr)
-ASTFRI_ADD_NODE_CONSTRUCTOR(NamedExpr)
+ASTFRI_REGISTER_TYPE(NamedParamExpr,Expr)
+ASTFRI_ADD_NODE_CONSTRUCTOR(NamedParamExpr)
 
 
 // TODO

@@ -203,8 +203,8 @@ BracketExpr* ExprFactory::mk_bracket(Expr* expr) {
     });
 }
 
-NamedExpr* ExprFactory::mk_named(std::string name, Expr* expr) {
-    return detail::create_store_get<NamedExpr>(m_otherExpressions, [&](NamedExpr &n) {
+NamedParamExpr* ExprFactory::mk_named(std::string name, Expr* expr) {
+    return detail::create_store_get<NamedParamExpr>(m_otherExpressions, [&](NamedParamExpr &n) {
         n.expr = expr;
         n.name = std::move(name);
     });

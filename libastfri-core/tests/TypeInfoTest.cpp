@@ -38,7 +38,7 @@ using NonLiteralExprs = std::tuple<
     NewExpr,
     DeleteExpr,
     BracketExpr,
-    NamedExpr,
+    NamedParamExpr,
     UnknownExpr>;
 
 using VarDefStmts = std::tuple<

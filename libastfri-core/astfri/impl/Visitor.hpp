@@ -64,7 +64,7 @@ struct Visitor {
     virtual void visit(const NewExpr& expr)               = 0;
     virtual void visit(const DeleteExpr& expr)            = 0;
     virtual void visit(const BracketExpr& expr)           = 0;
-    virtual void visit(const NamedExpr& expr)             = 0;
+    virtual void visit(const NamedParamExpr& expr)             = 0;
     virtual void visit(const UnknownExpr& expr)           = 0;
 
 
@@ -163,7 +163,7 @@ struct VisitorAdapter : Visitor {
     void visit(const NewExpr& /*expr*/) override {}
     void visit(const DeleteExpr& /*expr*/) override {}
     void visit(const BracketExpr& /*expr*/) override {}
-    void visit(const NamedExpr& /*expr*/) override;
+    void visit(const NamedParamExpr& /*expr*/) override;
     void visit(const UnknownExpr& /*expr*/) override {}
 
     // --------------------------------------------------
@@ -257,7 +257,7 @@ struct ThrowingVisitorAdapter : Visitor {
     void visit(const NewExpr& /*expr*/) override;
     void visit(const DeleteExpr& /*expr*/) override;
     void visit(const BracketExpr& /*expr*/) override;
-    void visit(const NamedExpr& /*expr*/) override;
+    void visit(const NamedParamExpr& /*expr*/) override;
     void visit(const UnknownExpr& /*expr*/) override;
 
     // --------------------------------------------------
@@ -352,7 +352,7 @@ public:
     void visit(const NewExpr& /*expr*/) override;
     void visit(const DeleteExpr& /*expr*/) override;
     void visit(const BracketExpr& /*expr*/) override;
-    void visit(const NamedExpr& /*expr*/) override;
+    void visit(const NamedParamExpr& /*expr*/) override;
     void visit(const UnknownExpr& /*expr*/) override;
 
     // --------------------------------------------------
@@ -444,7 +444,7 @@ protected:
     virtual void process(const NewExpr& /*expr*/) = 0;
     virtual void process(const DeleteExpr& /*expr*/) = 0;
     virtual void process(const BracketExpr& /*expr*/) = 0;
-    virtual void process(const NamedExpr& /*expr*/) = 0;
+    virtual void process(const NamedParamExpr& /*expr*/) = 0;
     virtual void process(const UnknownExpr& /*expr*/) = 0;
 
     // --------------------------------------------------

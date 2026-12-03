@@ -158,7 +158,7 @@ void ThrowingVisitorAdapter::visit(const BracketExpr& /*expr*/) {
     throw std::logic_error("Not Implemented Yet!");
 }
 
-void ThrowingVisitorAdapter::visit(const NamedExpr& /*expr*/) {
+void ThrowingVisitorAdapter::visit(const NamedParamExpr& /*expr*/) {
     throw std::logic_error("Not Implemented Yet!");
 }
 
@@ -571,7 +571,7 @@ void PostOrderVisitor::visit(const BracketExpr &expr) {
     this->on_exit(expr);
 }
 
-void PostOrderVisitor::visit(const NamedExpr &expr) {
+void PostOrderVisitor::visit(const NamedParamExpr &expr) {
     this->on_enter(expr);
     expr.expr->accept(*this);
     this->process(expr);

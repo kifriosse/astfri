@@ -40,7 +40,7 @@ enum class ASTNodeType {
     NewExpr,
     DeleteExpr,
     BracketExpr,
-    NamedExpr,
+    NamedParamExpr,
     UnknownExpr,
 
     Stmt,

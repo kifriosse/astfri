@@ -221,7 +221,7 @@ public:
      * @param expr Expression
      * @return New instance of @c NamedExpr
      */
-    NamedExpr* mk_named(std::string name, Expr* expr);
+    NamedParamExpr* mk_named(std::string name, Expr* expr);
 
     /**
      * @brief Returns singleton instance of @c UnknownExpr.

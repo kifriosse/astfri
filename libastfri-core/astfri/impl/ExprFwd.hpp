@@ -30,7 +30,7 @@ struct ConstructorCallExpr;
 struct NewExpr;
 struct DeleteExpr;
 struct BracketExpr;
-struct NamedExpr;
+struct NamedParamExpr;
 struct UnknownExpr;
 
 class ExprFactory;
