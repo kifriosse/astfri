@@ -72,20 +72,27 @@ BasedOnStyle: ''
 FixNamespaceComments: true
 IncludeBlocks: Regroup
 IncludeCategories:
-  - Regex:           '^<astfri/*'
-    Priority:        1
-  - Regex:           '^<libastfri/*'
-    Priority:        2
-  - Regex:           '^<catch2/*'
-    Priority:        3
-  - Regex:           '^<tree_sitter/*'
-    Priority:        4
-  - Regex:           '^<rapidjson/*'
-    Priority:        5
-  - Regex:           '<.+>'
-    Priority:        6
-  - Regex:           '".+"'
-    Priority:        7
+  - Regex: '^<astfri/'
+    Priority: 1
+    CaseSensitive: false
+  - Regex: '^<astfri-'
+    Priority: 2
+    CaseSensitive: false
+  - Regex: '^<catch2/'
+    Priority: 3
+    CaseSensitive: false
+  - Regex: '^<tree_sitter/'
+    Priority: 4
+    CaseSensitive: false
+  - Regex: '^<rapidjson/'
+    Priority: 5
+    CaseSensitive: false
+  - Regex: '<.+>'
+    Priority: 6
+    CaseSensitive: false
+  - Regex: '".+"'
+    Priority: 7
+    CaseSensitive: false
 IncludeIsMainRegex: '(Test)?$'
 IncludeIsMainSourceRegex: ''
 IndentAccessModifiers: false
