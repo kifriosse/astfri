@@ -5,35 +5,35 @@
 namespace astfri::csharp {
 
 SourceFile::SourceFile(std::string src, TSTree* tree, Scope fileNms) :
-    m_fileNms(std::move(fileNms)),
-    m_srcStr(std::move(src)),
-    m_tree(tree) {
+    fileNms(std::move(fileNms)),
+    srcStr(std::move(src)),
+    tree(tree) {
 }
 
 SourceFile::~SourceFile() {
-    if (m_tree) {
-        ts_tree_delete(m_tree);
-        m_tree = nullptr;
+    if (tree) {
+        ts_tree_delete(tree);
+        tree = nullptr;
     }
 }
 
 SourceFile::SourceFile(SourceFile&& other) noexcept :
-    m_usings(std::move(other.m_usings)),
-    m_fileNms(std::move(other.m_fileNms)),
-    m_srcStr(std::move(other.m_srcStr)),
-    m_tree(other.m_tree) {
-    other.m_tree = nullptr;
+    usings(std::move(other.usings)),
+    fileNms(std::move(other.fileNms)),
+    srcStr(std::move(other.srcStr)),
+    tree(other.tree) {
+    other.tree = nullptr;
 }
 
 SourceFile& SourceFile::operator=(SourceFile&& other) noexcept {
     if (this != &other) {
-        if (m_tree)
-            ts_tree_delete(m_tree);
-        m_srcStr     = std::move(other.m_srcStr);
-        m_usings     = std::move(other.m_usings);
-        m_fileNms    = std::move(other.m_fileNms);
-        m_tree       = other.m_tree;
-        other.m_tree = nullptr;
+        if (tree)
+            ts_tree_delete(tree);
+        srcStr     = std::move(other.srcStr);
+        usings     = std::move(other.usings);
+        fileNms    = std::move(other.fileNms);
+        tree       = other.tree;
+        other.tree = nullptr;
     }
     return *this;
 }

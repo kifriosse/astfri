@@ -52,11 +52,11 @@ public:
  * @brief Struct holding all mapping to visit functions for tree-sitter nodes.
  */
 struct Mappers {
-    const RegistryMap<StmtMapper> m_stmts;
-    const RegistryMap<ExprMapper> m_exprs;
-    const RegistryMap<TypeMapper> m_types;
-    const RegistryMap<TypeCollector> m_typeCollectors;
-    const RegistryMap<MemberCollector> m_symbCollectors;
+    const RegistryMap<StmtMapper> stmts;
+    const RegistryMap<ExprMapper> exprs;
+    const RegistryMap<TypeMapper> types;
+    const RegistryMap<TypeCollector> typeCollectors;
+    const RegistryMap<MemberCollector> symbCollectors;
     Mappers();
 
 private:
@@ -75,8 +75,8 @@ private:
  * enum
  */
 struct Operations {
-    const RegistryMap<UnaryOpType> m_prefixUnaryOps;
-    const RegistryMap<BinOpType> m_binaryOps;
+    const RegistryMap<UnaryOpType> prefixUnaryOps;
+    const RegistryMap<BinOpType> binaryOps;
     Operations();
 };
 
@@ -85,8 +85,8 @@ struct Operations {
  * AST FRI Type
  */
 struct Types {
-    TypeFactory& m_typeFact;
-    const RegistryStrViewMap<Type*> m_types;
+    TypeFactory& typeFact;
+    const RegistryStrViewMap<Type*> types;
     Types();
 };
 
@@ -95,7 +95,7 @@ struct Types {
  * enum
  */
 struct Modifiers {
-    const RegistryStrViewMap<CSModifier> m_modifiers;
+    const RegistryStrViewMap<CSModifier> modifiers;
     Modifiers();
 };
 

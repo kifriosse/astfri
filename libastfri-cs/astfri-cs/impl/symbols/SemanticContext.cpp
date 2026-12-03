@@ -22,23 +22,23 @@ void SemanticContext::enter_type(TypeBinding& tb) {
 }
 
 void SemanticContext::enter_scope() {
-    m_scopeContext.m_scopeStack.emplace_back();
+    m_scopeContext.scopeStack.emplace_back();
 }
 
 void SemanticContext::reg_local_var(LocalVarDefStmt* varDef) {
-    m_scopeContext.m_scopeStack.back().push_back(varDef);
-    m_scopeContext.m_localVars.emplace(varDef->name, varDef);
+    m_scopeContext.scopeStack.back().push_back(varDef);
+    m_scopeContext.localVars.emplace(varDef->name, varDef);
 }
 
 void SemanticContext::reg_param(ParamVarDefStmt* varDef) {
-    m_scopeContext.m_scopeStack.back().push_back(varDef);
-    m_scopeContext.m_params.emplace(varDef->name, varDef);
+    m_scopeContext.scopeStack.back().push_back(varDef);
+    m_scopeContext.params.emplace(varDef->name, varDef);
 }
 
 void SemanticContext::reg_local_func(FuncMetadata funcMeta) {
-    const auto funcDef = funcMeta.m_funcDef;
-    m_scopeContext.m_scopeStack.back().push_back(funcDef);
-    m_scopeContext.m_functions.emplace(funcDef->name, std::move(funcMeta));
+    const auto funcDef = funcMeta.funcDef;
+    m_scopeContext.scopeStack.back().push_back(funcDef);
+    m_scopeContext.functions.emplace(funcDef->name, std::move(funcMeta));
 }
 
 void SemanticContext::reg_return(Type* returnType) {
@@ -51,25 +51,25 @@ void SemanticContext::leave_type() {
 }
 
 void SemanticContext::leave_scope() {
-    if (m_scopeContext.m_scopeStack.empty())
+    if (m_scopeContext.scopeStack.empty())
         return;
 
-    for (const auto scopeMemb : m_scopeContext.m_scopeStack.back()) {
+    for (const auto scopeMemb : m_scopeContext.scopeStack.back()) {
         switch (scopeMemb->type()) {
         case ASTNodeType::LocalVarDefStmt:
-            m_scopeContext.m_localVars.erase(as<LocalVarDefStmt>(scopeMemb)->name);
+            m_scopeContext.localVars.erase(as<LocalVarDefStmt>(scopeMemb)->name);
             break;
         case ASTNodeType::ParamVarDefStmt:
-            m_scopeContext.m_params.erase(as<ParamVarDefStmt>(scopeMemb)->name);
+            m_scopeContext.params.erase(as<ParamVarDefStmt>(scopeMemb)->name);
             break;
         case ASTNodeType::FunctionDefStmt:
-            m_scopeContext.m_functions.erase(as<FunctionDefStmt>(scopeMemb)->name);
+            m_scopeContext.functions.erase(as<FunctionDefStmt>(scopeMemb)->name);
             break;
         default:
             break;
         }
     }
-    m_scopeContext.m_scopeStack.pop_back();
+    m_scopeContext.scopeStack.pop_back();
 }
 
 void SemanticContext::unregister_return_type() {
@@ -92,13 +92,13 @@ VarDefStmt* SemanticContext::find_var(
     util::Overloaded overloaded{
         [&](const access::None&) -> VarDefStmt* {
             // local variables
-            const auto itLocal = m_scopeContext.m_localVars.find(name);
-            if (itLocal != m_scopeContext.m_localVars.end())
+            const auto itLocal = m_scopeContext.localVars.find(name);
+            if (itLocal != m_scopeContext.localVars.end())
                 return itLocal->second;
 
             // parameters
-            const auto itParam = m_scopeContext.m_params.find(name);
-            if (itParam != m_scopeContext.m_params.end())
+            const auto itParam = m_scopeContext.params.find(name);
+            if (itParam != m_scopeContext.params.end())
                 return itParam->second;
 
             // member variables - includes both static and instance members
@@ -107,18 +107,18 @@ VarDefStmt* SemanticContext::find_var(
             if (! currentType)
                 return nullptr;
 
-            if (auto* typeMeta = m_symbTable.get_type_metadata(currentType->m_type)) {
+            if (auto* typeMeta = m_symbTable.get_type_metadata(currentType->type)) {
                 if (const auto* varMeta = typeMeta->find_memb_var(name))
-                    return varMeta->m_varDef;
+                    return varMeta->varDef;
             }
             return nullptr;
         },
         [&](const access::Instance&) -> VarDefStmt* {
-            auto currentType = as<ClassType>(current_type()->m_type);
+            auto currentType = as<ClassType>(current_type()->type);
 
             while (currentType) {
                 if (const auto metadata = find_memb_var(name, currentType)) {
-                    return metadata->m_varDef;
+                    return metadata->varDef;
                 }
                 currentType = util::get_base(currentType);
             }
@@ -126,12 +126,12 @@ VarDefStmt* SemanticContext::find_var(
             return nullptr;
         },
         [&](const access::Static& staticMemb) -> VarDefStmt* {
-            const auto metadata = find_memb_var(name, staticMemb.m_owner);
-            return metadata->m_varDef;
+            const auto metadata = find_memb_var(name, staticMemb.owner);
+            return metadata->varDef;
         },
         [&](const access::Base& base) -> VarDefStmt* {
-            if (const auto metadata = find_memb_var(name, base.m_parent))
-                return metadata->m_varDef;
+            if (const auto metadata = find_memb_var(name, base.parent))
+                return metadata->varDef;
             return nullptr;
         },
         [&](const access::Unknown&) -> VarDefStmt* { return nullptr; }
@@ -140,7 +140,7 @@ VarDefStmt* SemanticContext::find_var(
 }
 
 const FuncMetadata* SemanticContext::find_func(const std::string_view funcName) const {
-    auto& funcs       = m_scopeContext.m_functions;
+    auto& funcs       = m_scopeContext.functions;
     const auto itFunc = funcs.find(funcName);
     return itFunc == funcs.end() ? nullptr : &itFunc->second;
 }
@@ -215,7 +215,7 @@ InvocationType SemanticContext::find_invoc_type(
     access::Qualifier quelifier
 ) const {
     // todo static variables
-    if ([[maybe_unused]] VarDefStmt* varDef = find_var(id.m_name, quelifier)) {
+    if ([[maybe_unused]] VarDefStmt* varDef = find_var(id.name, quelifier)) {
         /* todo
          * this should probably be something else like a delegate invocation
          * since delegate variables dont have to be only lambdas
@@ -223,22 +223,22 @@ InvocationType SemanticContext::find_invoc_type(
         return InvocationType::Delegate;
     }
 
-    MethodId methodId{.m_name = id.m_name, .m_paramCount = id.m_paramCount, .m_isStatic = false};
+    MethodId methodId{.name = id.name, .paramCount = id.paramCount, .isStatic = false};
 
     util::Overloaded overloaded{
         [&](const access::None&) -> InvocationType {
-            if ([[maybe_unused]] const FuncMetadata* metadata = find_func(id.m_name))
+            if ([[maybe_unused]] const FuncMetadata* metadata = find_func(id.name))
                 return InvocationType::LocalFunc;
 
             const auto currentType = this->current_type();
             if ([[maybe_unused]] const MethodMetadata* metadata
-                = find_method(methodId, currentType->m_type)) {
+                = find_method(methodId, currentType->type)) {
                 return InvocationType::Method;
             }
 
-            methodId.m_isStatic = true;
+            methodId.isStatic = true;
             if ([[maybe_unused]] const MethodMetadata* metadata
-                = find_method(methodId, currentType->m_type)) {
+                = find_method(methodId, currentType->type)) {
                 return InvocationType::StaticMethod;
             }
 
@@ -248,7 +248,7 @@ InvocationType SemanticContext::find_invoc_type(
             const auto currentType = this->current_type();
 
             if ([[maybe_unused]] const MethodMetadata* metadata
-                = find_method(methodId, currentType->m_type)) {
+                = find_method(methodId, currentType->type)) {
                 return InvocationType::Method;
             }
 
@@ -256,15 +256,15 @@ InvocationType SemanticContext::find_invoc_type(
         },
         [&](const access::Static& staticMemb) -> InvocationType {
             if ([[maybe_unused]] const MethodMetadata* metadata
-                = find_method(methodId, staticMemb.m_owner))
+                = find_method(methodId, staticMemb.owner))
                 return InvocationType::StaticMethod;
 
             return InvocationType::Unknown;
         },
         [&](const access::Base& base) -> InvocationType {
-            methodId.m_isStatic = true;
+            methodId.isStatic = true;
             if ([[maybe_unused]] const MethodMetadata* metadata =
-                find_method(methodId, base.m_parent)) {
+                find_method(methodId, base.parent)) {
                 return InvocationType::Method;
             }
             return InvocationType::Unknown;

@@ -11,7 +11,7 @@
 namespace astfri::csharp {
 
 std::string ExternalMarker::take_name() {
-    return std::move(m_qualifName);
+    return std::move(qualifName);
 }
 
 Nms::Nms(const std::string_view name) :
@@ -61,7 +61,7 @@ ScopeNode::ScopeNode(NodeData content, ScopeNode* parent) :
     m_data(std::move(content)),
     m_parent(parent) {
     if (auto* b = std::get_if<TypeBinding>(&m_data))
-        b->m_treeNode = this;
+        b->treeNode = this;
 }
 
 ScopeNode* ScopeNode::parent() const {
@@ -103,7 +103,7 @@ ScopeNode* SymbolTree::add_scope(const Scope& scope) {
 
 ScopeNode* SymbolTree::add_type(const Scope& scope, const TypeBinding& tb) {
     ScopeNode* last = add_scope(scope);
-    return last->add_child(tb.m_type->name, tb);
+    return last->add_child(tb.type->name, tb);
 }
 
 ScopeNode* SymbolTree::add_primitive(std::string name, CSPrimitiveType primitive) {

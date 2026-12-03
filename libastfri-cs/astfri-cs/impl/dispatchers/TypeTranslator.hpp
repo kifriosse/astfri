@@ -28,14 +28,14 @@ class TypeTranslator {
 private:
     friend maps::Mappers;
 
-    static TypeFactory& typeFact_;
-    static maps::MapManager& mapManager_;
+    static TypeFactory& typeFact;
+    static maps::MapManager& mapManager;
     /**
      * @brief Node used for marking types that can't be resolved. It's used as
      * a temporary storage for FQN or PQN type or namespace names that can't be
      * resolved
      */
-    static ScopeNode m_extMarkNode;
+    static ScopeNode extMarkNode;
 
     SymbolTable& m_symbTable;
     ScopeNode* m_currentScope{nullptr};

@@ -7,7 +7,7 @@ TypeMetadata::TypeMetadata(const TypeBinding& tb) :
 }
 
 void TypeMetadata::add_def(const TSNode& node, SourceFile* src) {
-    add_def(TypeDefLoc{.m_nType = node, .m_src = src});
+    add_def(TypeDefLoc{.nType = node, .src = src});
 }
 
 void TypeMetadata::add_def(TypeDefLoc defLocation) {

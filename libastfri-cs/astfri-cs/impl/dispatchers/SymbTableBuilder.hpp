@@ -28,9 +28,9 @@ class SymbTableBuilder {
 private:
     friend maps::Mappers;
 
-    static StmtFactory& m_stmtFact;
-    static maps::MapManager& m_mapManager;
-    static maps::QueryReg& m_queryReg;
+    static StmtFactory& stmtFact;
+    static maps::MapManager& mapManager;
+    static maps::QueryReg& queryReg;
 
     std::optional<TypeBinding> m_typeContext;
     TypeTranslator m_typeTrs;

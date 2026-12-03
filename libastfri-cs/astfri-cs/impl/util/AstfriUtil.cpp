@@ -39,7 +39,7 @@ Scope mk_scope(const TSNode& node, const SourceFile& currentSrc) {
         case NodeType::InterfaceDecl:
         case NodeType::RecordDecl: {
             const TSNode nName = child_by_field_name(nCurrent, "name");
-            std::string name   = extract_text_str(nName, currentSrc.m_srcStr);
+            std::string name   = extract_text_str(nName, currentSrc.srcStr);
             qualifs.push_front(std::move(name));
             break;
         }
@@ -48,10 +48,10 @@ Scope mk_scope(const TSNode& node, const SourceFile& currentSrc) {
                 break;
 
             if (qualifs.empty()) {
-                return currentSrc.m_fileNms;
+                return currentSrc.fileNms;
             }
 
-            const auto reverseFileNms = std::ranges::views::reverse(currentSrc.m_fileNms.names);
+            const auto reverseFileNms = std::ranges::views::reverse(currentSrc.fileNms.names);
             for (const auto& nmsQualif : reverseFileNms) {
                 qualifs.push_front(nmsQualif);
             }
@@ -60,7 +60,7 @@ Scope mk_scope(const TSNode& node, const SourceFile& currentSrc) {
         case NodeType::NamespaceDecl: {
             foundNms                    = true;
             const TSNode nName          = child_by_field_name(nCurrent, "name");
-            const std::string_view name = extract_text(nName, currentSrc.m_srcStr);
+            const std::string_view name = extract_text(nName, currentSrc.srcStr);
             split_namespace(qualifs, name);
             break;
         }
@@ -87,7 +87,7 @@ Scope mk_scope(ScopeNode* start, const SourceFile& currentSrc) {
         if (const Nms* nms = current->is_a<Nms>())
             name = nms->get_name();
         else if (const auto* tb = current->is_a<TypeBinding>())
-            name = tb->m_type->name;
+            name = tb->type->name;
 
         if (! name.empty())
             scope.emplace_front(std::move(name));
@@ -95,10 +95,10 @@ Scope mk_scope(ScopeNode* start, const SourceFile& currentSrc) {
         current = current->parent();
     }
     if (scope.empty()) {
-        return currentSrc.m_fileNms;
+        return currentSrc.fileNms;
     }
 
-    const auto reverse = std::ranges::views::reverse(currentSrc.m_fileNms.names);
+    const auto reverse = std::ranges::views::reverse(currentSrc.fileNms.names);
     for (const auto& nmsQualif : reverse) {
         scope.push_front(nmsQualif);
     }
@@ -159,7 +159,7 @@ ParamSignature discover_params(
         paramsMeta.emplace_back(paramDef, current, ts_node_next_named_sibling(nName));
     };
     process_param_list(node, collector);
-    return {.m_defs = std::move(params), .m_metadata = std::move(paramsMeta)};
+    return {.defs = std::move(params), .metadata = std::move(paramsMeta)};
 }
 
 FuncMetadata make_func_metadata(
@@ -177,9 +177,9 @@ FuncMetadata make_func_metadata(
         = StmtFactory::get_instance()
               .mk_function_def(extract_text_str(nName, src), std::move(params), retType, nullptr);
     return FuncMetadata{
-        .m_params  = std::move(paramsMeta),
-        .m_funcDef = def,
-        .m_nFunc   = node,
+        .params  = std::move(paramsMeta),
+        .funcDef = def,
+        .nFunc   = node,
     };
 }
 

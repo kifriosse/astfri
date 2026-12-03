@@ -27,9 +27,9 @@ namespace astfri::csharp {
  * @brief Metadata about member variable
  */
 struct MemberVarMetadata {
-    MemberVarDefStmt* m_varDef{nullptr};
-    TSNode m_nVar{};
-    TSNode m_nInit{}; // right side of assignment
+    MemberVarDefStmt* varDef{nullptr};
+    TSNode nVar{};
+    TSNode nInit{}; // right side of assignment
     // todo maybe add flag for static variable
 };
 
@@ -37,44 +37,44 @@ struct MemberVarMetadata {
  * @brief Metadata about method parameter
  */
 struct ParamMetadata {
-    ParamVarDefStmt* m_paramDef{nullptr};
-    TSNode m_nParam{};
-    TSNode m_nInit{}; // right side of assignment
+    ParamVarDefStmt* paramDef{nullptr};
+    TSNode nParam{};
+    TSNode nInit{}; // right side of assignment
 };
 
 /**
  * @brief Metadata about function
  */
 struct FuncMetadata {
-    std::vector<ParamMetadata> m_params{};
-    FunctionDefStmt* m_funcDef{nullptr};
-    TSNode m_nFunc{};
+    std::vector<ParamMetadata> params{};
+    FunctionDefStmt* funcDef{nullptr};
+    TSNode nFunc{};
 };
 
 /**
  * @brief Metadata about method
  */
 struct MethodMetadata {
-    std::vector<ParamMetadata> m_params{};
-    MethodDefStmt* m_methodDef{nullptr};
-    TSNode m_nMethod{};
+    std::vector<ParamMetadata> params{};
+    MethodDefStmt* methodDef{nullptr};
+    TSNode nMethod{};
 };
 
 /**
  * @brief Metadata about property
  */
 struct PropertyNode {
-    MemberVarMetadata m_backingField;
-    MethodMetadata m_getter;
-    MethodMetadata m_setter;
+    MemberVarMetadata backingField;
+    MethodMetadata getter;
+    MethodMetadata setter;
 };
 
 /**
  * @brief Location of type definition in source code
  */
 struct TypeDefLoc {
-    TSNode m_nType;
-    SourceFile* m_src;
+    TSNode nType;
+    SourceFile* src;
 };
 
 /**

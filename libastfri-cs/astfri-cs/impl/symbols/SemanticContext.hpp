@@ -25,11 +25,11 @@ namespace astfri::csharp {
  */
 struct ScopeContext {
     // TODO scope type to diffenciate between local function scope lambda scope and block scope
-    std::vector<std::vector<Stmt*>> m_scopeStack{};
-    IdentifierMap<ParamVarDefStmt*> m_params{};
-    IdentifierMap<LocalVarDefStmt*> m_localVars{};
-    IdentifierMap<FuncMetadata> m_functions{};
-    IdentifierMap<LabelStmt*> m_gotoLabels{};
+    std::vector<std::vector<Stmt*>> scopeStack{};
+    IdentifierMap<ParamVarDefStmt*> params{};
+    IdentifierMap<LocalVarDefStmt*> localVars{};
+    IdentifierMap<FuncMetadata> functions{};
+    IdentifierMap<LabelStmt*> gotoLabels{};
 };
 
 /**

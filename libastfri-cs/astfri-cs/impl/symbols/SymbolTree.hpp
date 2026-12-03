@@ -27,8 +27,8 @@ class ScopeNode;
  * stored.
  */
 struct TypeBinding {
-    ScopeNode* m_treeNode{nullptr};
-    ScopedType* m_type;
+    ScopeNode* treeNode{nullptr};
+    ScopedType* type;
 };
 
 /**
@@ -36,7 +36,7 @@ struct TypeBinding {
  * qualified name. Used whne qualified name can't be resolved
  */
 struct ExternalMarker {
-    std::string m_qualifName;
+    std::string qualifName;
 
     /**
      * @brief returns stored qualified name and clears it from the marker
@@ -49,7 +49,7 @@ struct ExternalMarker {
  * @brief wrapper struct for primitive types
  */
 struct CSPrimitiveType {
-    Type* m_primitiveType;
+    Type* primitiveType;
 };
 
 /**
@@ -142,7 +142,7 @@ public:
      * @brief Returns content of the node
      * @return content of the node
      */
-    [[nodiscard]] ScopeNode::NodeData& data();
+    [[nodiscard]] NodeData& data();
 
     ScopeNode* parent() const;
     ScopeNode* find_child(std::string_view childName) const;

@@ -13,7 +13,7 @@ namespace astfri::csharp {
 
 struct Config {
     SDKProfile profile = SDKProfile::None;
-    std::vector<std::filesystem::path> m_externalTypeSources{};
+    std::vector<std::filesystem::path> extTypeSources{};
 
 private:
     Config() = default;

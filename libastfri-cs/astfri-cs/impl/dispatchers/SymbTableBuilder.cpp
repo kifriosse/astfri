@@ -60,9 +60,9 @@ constexpr std::string_view wpfSdkExclude[]{"System.IO", "System.Net.Http"};
 
 struct SourceFile;
 
-StmtFactory& SymbTableBuilder::m_stmtFact        = StmtFactory::get_instance();
-maps::MapManager& SymbTableBuilder::m_mapManager = maps::MapManager::get();
-maps::QueryReg& SymbTableBuilder::m_queryReg     = maps::QueryReg::get();
+StmtFactory& SymbTableBuilder::stmtFact        = StmtFactory::get_instance();
+maps::MapManager& SymbTableBuilder::mapManager = maps::MapManager::get();
+maps::QueryReg& SymbTableBuilder::queryReg     = maps::QueryReg::get();
 
 SymbTableBuilder::SymbTableBuilder(
     std::vector<std::unique_ptr<SourceFile>>& srcs,
@@ -75,12 +75,12 @@ SymbTableBuilder::SymbTableBuilder(
 
 void SymbTableBuilder::reg_user_types() {
     for (auto& src : m_srcs) {
-        if (! src->m_tree)
+        if (! src->tree)
             continue;
 
         m_currentSrc = src.get();
         m_typeTrs.set_current_src(src.get());
-        collect_types(src->m_tree);
+        collect_types(src->tree);
     }
     m_currentSrc = nullptr;
     m_typeTrs.set_current_src(nullptr);
@@ -94,7 +94,7 @@ void SymbTableBuilder::reg_using_directives() {
     for (auto& src : m_srcs) {
         m_typeTrs.set_current_src(src.get());
         m_currentSrc       = src.get();
-        const TSNode root = ts_tree_root_node(src->m_tree);
+        const TSNode root = ts_tree_root_node(src->tree);
         util::for_each_match(root, maps::QueryType::Using, process);
     }
     m_currentSrc = nullptr;
@@ -106,12 +106,12 @@ void SymbTableBuilder::reg_members() {
         if (util::is_type_decl(current))
             return;
 
-        const MemberCollector collector = m_mapManager.get_symb_collector(current);
+        const MemberCollector collector = mapManager.get_symb_collector(current);
         collector(this, current);
     };
 
     for (auto* metadata : m_symbTable.get_type_metadata()) {
-        m_typeTrs.set_current_namespace(metadata->tb().m_treeNode);
+        m_typeTrs.set_current_namespace(metadata->tb().treeNode);
         for (auto& [node, src] : metadata->defs()) {
             m_currentSrc = src;
             m_typeTrs.set_current_src(src);
@@ -154,9 +154,9 @@ void SymbTableBuilder::visit_memb_var(SymbTableBuilder* self, const TSNode& node
     TSNode nVarDecl;
     const auto modifs      = CSModifiers::parse_var_modifs(node, src, &nVarDecl);
     const TSNode nType     = util::child_by_field_name(nVarDecl, "type");
-    const TypeMapper tm    = m_mapManager.get_type_mapper(nType);
+    const TypeMapper tm    = mapManager.get_type_mapper(nType);
     Type* type             = tm(&self->m_typeTrs, nType);
-    TypeMetadata* typeMeta = self->m_symbTable.get_type_metadata(self->m_typeContext->m_type);
+    TypeMetadata* typeMeta = self->m_symbTable.get_type_metadata(self->m_typeContext->type);
 
     if (! typeMeta)
         return;
@@ -165,7 +165,7 @@ void SymbTableBuilder::visit_memb_var(SymbTableBuilder* self, const TSNode& node
     auto process = [&](const TSQueryMatch& match) {
         const TSNode nDecltor    = match.captures[0].node;
         const TSNode nName       = util::child_by_field_name(nDecltor, "name");
-        MemberVarDefStmt* varDef = m_stmtFact.mk_member_var_def(
+        MemberVarDefStmt* varDef = stmtFact.mk_member_var_def(
             util::extract_text_str(nName, src),
             type,
             nullptr,
@@ -175,9 +175,9 @@ void SymbTableBuilder::visit_memb_var(SymbTableBuilder* self, const TSNode& node
 
         varDefs.push_back(varDef);
         const MemberVarMetadata membVarMeta{
-            .m_varDef = varDef,
-            .m_nVar   = nDecltor,
-            .m_nInit  = ts_node_named_child(nDecltor, 1) // right side
+            .varDef = varDef,
+            .nVar   = nDecltor,
+            .nInit  = ts_node_named_child(nDecltor, 1) // right side
         };
         typeMeta->add_memb_var(varDef->name, membVarMeta);
     };
@@ -191,7 +191,7 @@ void SymbTableBuilder::visit_property(
 }
 
 void SymbTableBuilder::visit_method(SymbTableBuilder* self, const TSNode& node) {
-    const auto typeMeta = self->m_symbTable.get_type_metadata(self->m_typeContext->m_type);
+    const auto typeMeta = self->m_symbTable.get_type_metadata(self->m_typeContext->type);
     if (! typeMeta)
         return;
     // throw std::logic_error("Type wasn't discovered yet");
@@ -204,12 +204,12 @@ void SymbTableBuilder::visit_method(SymbTableBuilder* self, const TSNode& node) 
     const TSNode nParams          = util::child_by_field_name(node, "parameters");
 
     Stmt* def;
-    switch (self->m_typeContext->m_type->type()) {
+    switch (self->m_typeContext->type->type()) {
     case ASTNodeType::ClassType:
-        def = as<ClassType>(self->m_typeContext->m_type)->def;
+        def = as<ClassType>(self->m_typeContext->type)->def;
         break;
     case ASTNodeType::InterfaceType:
-        def = as<InterfaceType>(self->m_typeContext->m_type)->def;
+        def = as<InterfaceType>(self->m_typeContext->type)->def;
         break;
     default:
         return;
@@ -220,11 +220,11 @@ void SymbTableBuilder::visit_method(SymbTableBuilder* self, const TSNode& node) 
     const size_t cParam         = isVariadic ? cNamedChildren - 1 : cNamedChildren;
     const std::string_view name = util::extract_text(nFuncName, srcStr);
     auto [params, paramsMeta]   = util::discover_params(nParams, srcStr, self->m_typeTrs);
-    const TypeMapper tm         = m_mapManager.get_type_mapper(nRetType);
+    const TypeMapper tm         = mapManager.get_type_mapper(nRetType);
 
-    MethodDefStmt* methodDef    = m_stmtFact.mk_method_def(
+    MethodDefStmt* methodDef    = stmtFact.mk_method_def(
         def,
-        m_stmtFact.mk_function_def(
+        stmtFact.mk_function_def(
             std::string(name),
             std::move(params),
             tm(&self->m_typeTrs, nRetType),
@@ -236,21 +236,21 @@ void SymbTableBuilder::visit_method(SymbTableBuilder* self, const TSNode& node) 
     );
 
     MethodId methodId{
-        .m_name       = name,
-        .m_paramCount = cParam,
-        .m_isStatic   = modifs.has(CSModifier::Static),
+        .name       = name,
+        .paramCount = cParam,
+        .isStatic   = modifs.has(CSModifier::Static),
     };
 
     MethodMetadata methodMetadata{
-        .m_params    = std::move(paramsMeta),
-        .m_methodDef = methodDef,
-        .m_nMethod   = node
+        .params    = std::move(paramsMeta),
+        .methodDef = methodDef,
+        .nMethod   = node
     };
     typeMeta->add_method(std::move(methodId), std::move(methodMetadata));
 }
 
 void SymbTableBuilder::visit_base_list(SymbTableBuilder* self, const TSNode& node) {
-    ScopedType* type = self->m_typeContext->m_type;
+    ScopedType* type = self->m_typeContext->type;
     switch (type->type()) {
     case ASTNodeType::ClassType:
         self->visit_base_list_class(node, as<ClassType>(type));
@@ -354,14 +354,14 @@ void SymbTableBuilder::load_external_types(std::filesystem::path& jsonPath) {
                 continue;
 
             if (*typeOpt == util::TypeKind::Primitive) {
-                Type* type = m_mapManager.get_primitive_type(name);
+                Type* type = mapManager.get_primitive_type(name);
                 m_symbTable.add_primitive(name, CSPrimitiveType{type});
                 continue;
             }
 
             // todo generic parameters for external types
             TypeBinding tb = mk_type_binding(*typeOpt, scope, name, {});
-            if (tb.m_type)
+            if (tb.type)
                 m_symbTable.add_type(tb);
         }
         else
@@ -376,7 +376,7 @@ void SymbTableBuilder::reg_using_directive(const TSNode& nUsingDirective) {
     bool isStatic           = false;
 
     auto process            = [&isGlobal, &isStatic](const TSNode& current) {
-        switch (m_mapManager.get_node_type(current)) {
+        switch (mapManager.get_node_type(current)) {
         case NodeType::Static:
             isStatic = true;
             break;
@@ -419,7 +419,7 @@ void SymbTableBuilder::reg_using_directive(const TSNode& nUsingDirective) {
             if (isGlobal)
                 m_symbTable.add_glob_using(node);
             else
-                src->m_usings.push_back(node);
+                src->usings.push_back(node);
         }
     }
     else {
@@ -428,7 +428,7 @@ void SymbTableBuilder::reg_using_directive(const TSNode& nUsingDirective) {
         if (ScopeNode* node = m_typeTrs.resolve_qualif_name(nQualif, seachScope, searchStart)) {
             auto* ext             = node->is_a<ExternalMarker>();
             Alias alias           = ext ? Alias{ext->take_name()} : Alias{node};
-            std::string aliasName = util::extract_text_str(nAliasName, src->m_srcStr);
+            std::string aliasName = util::extract_text_str(nAliasName, src->srcStr);
 
             if (isGlobal) {
                 m_symbTable.add_glob_alias(std::move(aliasName), std::move(alias));
@@ -443,8 +443,8 @@ void SymbTableBuilder::reg_using_directive(const TSNode& nUsingDirective) {
 
 void SymbTableBuilder::collect_types(const TSTree* tree) {
     struct State {
-        TSNode m_nBody;
-        ScopeNode* m_parentNode;
+        TSNode nBody;
+        ScopeNode* parentNode;
     };
 
     std::vector<State> stack;
@@ -457,11 +457,11 @@ void SymbTableBuilder::collect_types(const TSTree* tree) {
             return;
 
         if (util::is_type_decl(node)) {
-            const TypeCollector collector = m_mapManager.get_type_collector(node);
+            const TypeCollector collector = mapManager.get_type_collector(node);
             if (ScopeNode* scopeNode = collector(this, node))
                 stack.emplace_back(body, scopeNode);
         }
-        else if (m_mapManager.is_a(node, NodeType::NamespaceDecl)) {
+        else if (mapManager.is_a(node, NodeType::NamespaceDecl)) {
             const TSNode nName          = util::child_by_field_name(node, "name");
             const std::string_view name = util::extract_text(nName, src_str());
             ScopeNode* current          = m_currentParent;
@@ -486,7 +486,7 @@ ScopeNode* SymbTableBuilder::visit_type_def(const TSNode& node, const util::Type
     std::vector<GenericParam*> genParams;
 
     auto processClassHeader = [this, &genParams](const TSNode& current) -> void {
-        if (m_mapManager.is_a(current, NodeType::TypeParamList)) {
+        if (mapManager.is_a(current, NodeType::TypeParamList)) {
             genParams = util::mk_generic_params(current, src_str());
         }
     };
@@ -500,14 +500,14 @@ ScopeNode* SymbTableBuilder::visit_type_def(const TSNode& node, const util::Type
         std::move(genParams)
     );
 
-    return tb.m_type ? m_symbTable.add_type(tb, node, src()) : nullptr;
+    return tb.type ? m_symbTable.add_type(tb, node, src()) : nullptr;
 }
 
 void SymbTableBuilder::visit_base_list_class(const TSNode& node, ClassType* classType) {
     bool first           = true;
     auto processBaseList = [&](const TSNode& current) -> void {
         const std::string_view name = util::extract_text(current, src_str());
-        const TypeMapper tm         = m_mapManager.get_type_mapper(current);
+        const TypeMapper tm         = mapManager.get_type_mapper(current);
         Type* type                  = tm(&m_typeTrs, current);
         ClassDefStmt* def           = classType->def;
 
@@ -523,7 +523,7 @@ void SymbTableBuilder::visit_base_list_class(const TSNode& node, ClassType* clas
             def->interfaceTypes.push_back(tInterface);
         }
         else if (util::is_interface_name(name)) {
-            def->interfaceTypes.push_back(m_stmtFact.mk_interface_def(std::string(name), {})->type);
+            def->interfaceTypes.push_back(stmtFact.mk_interface_def(std::string(name), {})->type);
             // todo might be useless if external types are imported
         }
         else {
@@ -537,7 +537,7 @@ void SymbTableBuilder::visit_base_list_class(const TSNode& node, ClassType* clas
 
 void SymbTableBuilder::visit_base_list_interface(const TSNode& node, InterfaceType* intfType) {
     auto processBaseList = [&](const TSNode& current) -> void {
-        const TypeMapper tm = m_mapManager.get_type_mapper(current);
+        const TypeMapper tm = mapManager.get_type_mapper(current);
         Type* type          = tm(&m_typeTrs, current);
 
         if (const auto tInterface = as<InterfaceType>(type))
@@ -551,7 +551,7 @@ void SymbTableBuilder::visit_base_list_interface(const TSNode& node, InterfaceTy
 }
 
 std::string_view SymbTableBuilder::src_str() const {
-    return src()->m_srcStr;
+    return src()->srcStr;
 }
 
 SourceFile* SymbTableBuilder::src() const {
@@ -564,18 +564,18 @@ TypeBinding SymbTableBuilder::mk_type_binding(
     const std::string& name,
     std::vector<GenericParam*> genericParams
 ) {
-    TypeBinding tb{.m_treeNode = nullptr, .m_type = nullptr};
+    TypeBinding tb{.treeNode = nullptr, .type = nullptr};
     switch (type) {
     case util::TypeKind::Class: {
-        ClassDefStmt* classDef = m_stmtFact.mk_class_def(name, scope);
+        ClassDefStmt* classDef = stmtFact.mk_class_def(name, scope);
         classDef->tparams      = std::move(genericParams);
-        tb.m_type                = classDef->type;
+        tb.type                = classDef->type;
         break;
     }
     case util::TypeKind::Interface: {
-        InterfaceDefStmt* intDef = m_stmtFact.mk_interface_def(name, scope);
+        InterfaceDefStmt* intDef = stmtFact.mk_interface_def(name, scope);
         intDef->tparams          = std::move(genericParams);
-        tb.m_type                  = intDef->type;
+        tb.type                  = intDef->type;
         break;
     }
     case util::TypeKind::Record:

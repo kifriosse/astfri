@@ -27,17 +27,17 @@ void SymbolTable::add_glob_alias(std::string name, Alias&& alias) {
 }
 
 ScopeNode* SymbolTable::add_type(const TypeBinding& tb, const TSNode& node, SourceFile* src) {
-    auto [it, inserted] = m_typeMetadata.try_emplace(tb.m_type, tb);
+    auto [it, inserted] = m_typeMetadata.try_emplace(tb.type, tb);
     if (inserted) {
-        it->second.tb().m_treeNode = add_type(tb);
-        m_types.push_back(tb.m_type);
+        it->second.tb().treeNode = add_type(tb);
+        m_types.push_back(tb.type);
     }
     it->second.add_def(node, src);
-    return it->second.tb().m_treeNode;
+    return it->second.tb().treeNode;
 }
 
 ScopeNode* SymbolTable::add_type(const TypeBinding& tb) {
-    return m_symbTree.add_type(tb.m_type->scope, tb);
+    return m_symbTree.add_type(tb.type->scope, tb);
 }
 
 ScopeNode* SymbolTable::add_primitive(std::string name, const CSPrimitiveType primitive) {

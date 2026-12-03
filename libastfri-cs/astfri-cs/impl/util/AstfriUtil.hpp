@@ -29,8 +29,8 @@ namespace astfri::csharp::util {
  * metadata.
  */
 struct ParamSignature {
-    std::vector<ParamVarDefStmt*> m_defs;
-    std::vector<ParamMetadata> m_metadata;
+    std::vector<ParamVarDefStmt*> defs;
+    std::vector<ParamMetadata> metadata;
 };
 
 /**

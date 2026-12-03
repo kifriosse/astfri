@@ -22,7 +22,7 @@ Stmt* SrcCodeTransformer::visit_class_def(SrcCodeTransformer* self, const TSNode
     const std::string_view className = util::extract_text(nClassName, src);
     const Scope scope                = util::mk_scope(node, *self->src());
     TypeBinding* tb                  = self->m_typeTrs.get_type(className, scope);
-    ClassDefStmt* classDef           = as<ClassType>(tb->m_type)->def;
+    ClassDefStmt* classDef           = as<ClassType>(tb->type)->def;
 
     self->m_semContext.enter_type(*tb);
 
@@ -36,7 +36,7 @@ Stmt* SrcCodeTransformer::visit_class_def(SrcCodeTransformer* self, const TSNode
         if (util::is_type_decl(nMember))
             return;
 
-        const StmtMapper mMemb = m_mapManager.get_stmt_mapper(nMember);
+        const StmtMapper mMemb = mapManager.get_stmt_mapper(nMember);
         Stmt* membStmt         = mMemb(self, nMember);
 
         switch (membStmt->type()) {
@@ -68,7 +68,7 @@ Stmt* SrcCodeTransformer::visit_interface_def(SrcCodeTransformer* self, const TS
     const std::string_view intfName = util::extract_text(nIntfName, src);
     const Scope scope               = util::mk_scope(node, *self->src());
     TypeBinding* tb                 = self->m_typeTrs.get_type(intfName, scope);
-    auto* intfDef                   = as<InterfaceType>(tb->m_type)->def;
+    auto* intfDef                   = as<InterfaceType>(tb->type)->def;
 
     self->m_semContext.enter_type(*tb);
 
@@ -77,7 +77,7 @@ Stmt* SrcCodeTransformer::visit_interface_def(SrcCodeTransformer* self, const TS
         if (ts_node_eq(current, nIntfBody))
             return false;
 
-        switch (m_mapManager.get_node_type(current)) {
+        switch (mapManager.get_node_type(current)) {
         case NodeType::TypeParamList:
             intfDef->tparams = util::mk_generic_params(current, src);
             break;
@@ -96,7 +96,7 @@ Stmt* SrcCodeTransformer::visit_interface_def(SrcCodeTransformer* self, const TS
         return intfDef;
 
     auto processMembs = [intfDef, self](const TSNode& nMember) -> void {
-        const StmtMapper mMemb = m_mapManager.get_stmt_mapper(nMember);
+        const StmtMapper mMemb = mapManager.get_stmt_mapper(nMember);
         Stmt* membStmt         = mMemb(self, nMember);
 
         if ([[maybe_unused]] const auto varDef = as<MemberVarDefStmt>(membStmt)) {
@@ -130,7 +130,7 @@ Stmt* SrcCodeTransformer::visit_param_def(SrcCodeTransformer* self, const TSNode
 
     ParamVarDefStmt* param = util::mk_param_def(node, self->src_str(), self->m_typeTrs);
     if (! ts_node_is_null(nInit)) {
-        const ExprMapper mInit = m_mapManager.get_expr_mapper(nInit);
+        const ExprMapper mInit = mapManager.get_expr_mapper(nInit);
         param->initializer     = mInit(self, nInit);
     }
     self->m_semContext.reg_param(param);
@@ -140,18 +140,18 @@ Stmt* SrcCodeTransformer::visit_param_def(SrcCodeTransformer* self, const TSNode
 Stmt* SrcCodeTransformer::visit_constr_def(SrcCodeTransformer* self, const TSNode& node) {
     const auto currentType = self->m_semContext.current_type();
     if (! currentType)
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     // throw std::logic_error("Owner type not found");
 
-    const auto currentClass = as<ClassType>(currentType->m_type);
+    const auto currentClass = as<ClassType>(currentType->type);
     if (! currentClass)
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     // throw std::logic_error(
     //     "Constructor can only be defined for class type"
     // );
     self->m_semContext.enter_scope();
-    self->m_semContext.reg_return(m_typeFact.mk_void());
-    ConstructorDefStmt* constrDef = m_stmtFact.mk_constructor_def();
+    self->m_semContext.reg_return(typeFact.mk_void());
+    ConstructorDefStmt* constrDef = stmtFact.mk_constructor_def();
 
     const TSNode nParamList       = util::child_by_field_name(node, "parameters");
     const TSNode nBody            = util::child_by_field_name(node, "body");
@@ -163,11 +163,11 @@ Stmt* SrcCodeTransformer::visit_constr_def(SrcCodeTransformer* self, const TSNod
     const CSModifiers modifs      = CSModifiers::parser_method_modifs(node, self->src_str());
     constrDef->access             = modifs.get_access_mod().value_or(AccessModifier::Private);
 
-    const StmtMapper mBody        = m_mapManager.get_stmt_mapper(nBody);
+    const StmtMapper mBody        = mapManager.get_stmt_mapper(nBody);
     constrDef->body               = as<CompoundStmt>(mBody(self, nBody));
 
     if (! ts_node_is_null(nInit)) {
-        const StmtMapper mBaseInit = m_mapManager.get_stmt_mapper(nInit);
+        const StmtMapper mBaseInit = mapManager.get_stmt_mapper(nInit);
         Stmt* initStmt             = mBaseInit(self, nInit);
         switch (initStmt->type()) {
         case ASTNodeType::BaseInitializerStmt:
@@ -195,17 +195,17 @@ Stmt* SrcCodeTransformer::visit_constr_init(SrcCodeTransformer* self, const TSNo
     const TSNode nArgList   = ts_node_named_child(node, 0);
     std::vector<Expr*> args = self->visit_arg_list(nArgList);
     if (thisIt != bracketIt)
-        return m_stmtFact.mk_self_initializer(std::move(args));
+        return stmtFact.mk_self_initializer(std::move(args));
 
     const auto currentType = self->m_semContext.current_type();
     if (! currentType)
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     // throw std::logic_error("Owner type not found");
 
-    const auto* owner = as<ClassType>(currentType->m_type);
+    const auto* owner = as<ClassType>(currentType->type);
     // todo add records
     if (! owner)
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     // throw std::logic_error(
     //     "Constructor can only be defined for class type"
     // );
@@ -213,36 +213,36 @@ Stmt* SrcCodeTransformer::visit_constr_init(SrcCodeTransformer* self, const TSNo
     // todo fix this for Incomplete types
     const ClassDefStmt* ownerDef = owner->def;
     if (ownerDef->baseTypes.empty())
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     ClassType* base = ownerDef->baseTypes.back();
-    return m_stmtFact.mk_base_initializer(base, std::move(args));
+    return stmtFact.mk_base_initializer(base, std::move(args));
 }
 
 Stmt* SrcCodeTransformer::visit_destr_def(SrcCodeTransformer* self, const TSNode& node) {
-    self->m_semContext.reg_return(m_typeFact.mk_void());
+    self->m_semContext.reg_return(typeFact.mk_void());
     const TSNode nBody     = util::child_by_field_name(node, "body");
-    const StmtMapper mBody = m_mapManager.get_stmt_mapper(nBody);
+    const StmtMapper mBody = mapManager.get_stmt_mapper(nBody);
     Stmt* body             = mBody(self, nBody);
     const auto currentType = self->m_semContext.current_type();
 
     if (! currentType)
         // throw std::logic_error("Owner type not found");
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
 
-    const auto* owner = as<ClassType>(currentType->m_type);
+    const auto* owner = as<ClassType>(currentType->type);
     if (! owner)
         // throw std::logic_error("Destructor can only be defined for class
         // type");
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
 
     self->m_semContext.unregister_return_type();
-    return m_stmtFact.mk_destructor_def(owner->def, as<CompoundStmt>(body));
+    return stmtFact.mk_destructor_def(owner->def, as<CompoundStmt>(body));
 }
 
 Stmt* SrcCodeTransformer::visit_method_def(SrcCodeTransformer* self, const TSNode& node) {
     const auto currentType = self->m_semContext.current_type();
     if (! currentType)
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     // throw std::logic_error("Owner type not found");
 
     const TSNode nParams        = util::child_by_field_name(node, "parameters");
@@ -253,31 +253,31 @@ Stmt* SrcCodeTransformer::visit_method_def(SrcCodeTransformer* self, const TSNod
     const size_t cParam         = cNamedChildren - (isVariadic ? 1 : 0);
 
     const MethodId methodId{
-        .m_name       = util::extract_text(nName, self->src_str()),
-        .m_paramCount = cParam,
-        .m_isStatic   = modifs.has(CSModifier::Static)
+        .name       = util::extract_text(nName, self->src_str()),
+        .paramCount = cParam,
+        .isStatic   = modifs.has(CSModifier::Static)
     };
 
-    const MethodMetadata* methodMeta = self->m_semContext.find_method(methodId, currentType->m_type);
+    const MethodMetadata* methodMeta = self->m_semContext.find_method(methodId, currentType->type);
 
     // if method could be resolved
-    if (methodMeta && methodMeta->m_methodDef) {
-        auto& methodDef = methodMeta->m_methodDef;
+    if (methodMeta && methodMeta->methodDef) {
+        auto& methodDef = methodMeta->methodDef;
         self->m_semContext.enter_scope();
         self->m_semContext.reg_return(methodDef->func->retType);
 
-        for (auto& [paramDef, nParam, nInit] : methodMeta->m_params) {
+        for (auto& [paramDef, nParam, nInit] : methodMeta->params) {
             if (! ts_node_is_null(nInit)) {
-                const ExprMapper mInit = m_mapManager.get_expr_mapper(nInit);
+                const ExprMapper mInit = mapManager.get_expr_mapper(nInit);
                 paramDef->initializer  = mInit(self, nInit);
             }
             self->m_semContext.reg_param(paramDef);
             // util::print_child_nodes_types(param_node, self->get_src_code());
         }
 
-        const TSNode nBody = util::child_by_field_name(methodMeta->m_nMethod, "body");
+        const TSNode nBody = util::child_by_field_name(methodMeta->nMethod, "body");
         if (! ts_node_is_null(nBody)) {
-            const StmtMapper mBody = m_mapManager.get_stmt_mapper(nBody);
+            const StmtMapper mBody = mapManager.get_stmt_mapper(nBody);
             methodDef->func->body  = as<CompoundStmt>(mBody(self, nBody));
         }
 
@@ -287,16 +287,16 @@ Stmt* SrcCodeTransformer::visit_method_def(SrcCodeTransformer* self, const TSNod
     }
 
     // if it wansn't able to resolve method
-    MethodDefStmt* methodDef = m_stmtFact.mk_method_def();
-    switch (currentType->m_type->type()) {
+    MethodDefStmt* methodDef = stmtFact.mk_method_def();
+    switch (currentType->type->type()) {
     case ASTNodeType::ClassType:
-        methodDef->owner = as<ClassType>(currentType->m_type)->def;
+        methodDef->owner = as<ClassType>(currentType->type)->def;
         break;
     case ASTNodeType::InterfaceType:
-        methodDef->owner = as<InterfaceType>(currentType->m_type)->def;
+        methodDef->owner = as<InterfaceType>(currentType->type)->def;
         break;
     default:
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     }
 
     methodDef->func   = self->make_func_stmt(node, true);
@@ -309,28 +309,28 @@ Stmt* SrcCodeTransformer::visit_func_stmt(SrcCodeTransformer* self, const TSNode
     const std::string_view name  = util::extract_text(nName, self->src_str());
     const FuncMetadata* funcMeta = self->m_semContext.find_func(name);
     if (! funcMeta)
-        return m_stmtFact.mk_unknown();
+        return stmtFact.mk_unknown();
     // throw std::logic_error("Local function \'" + name + "\' not found");
 
-    if (! funcMeta->m_funcDef)
+    if (! funcMeta->funcDef)
         return self->make_func_stmt(node, false);
 
     self->m_semContext.enter_scope();
-    self->m_semContext.reg_return(funcMeta->m_funcDef->retType);
-    for (const auto& paramMeta : funcMeta->m_params) {
-        if (const TSNode nInit = paramMeta.m_nInit; ! ts_node_is_null(nInit)) {
-            const ExprMapper mInit          = m_mapManager.get_expr_mapper(nInit);
-            paramMeta.m_paramDef->initializer = mInit(self, nInit);
+    self->m_semContext.reg_return(funcMeta->funcDef->retType);
+    for (const auto& paramMeta : funcMeta->params) {
+        if (const TSNode nInit = paramMeta.nInit; ! ts_node_is_null(nInit)) {
+            const ExprMapper mInit          = mapManager.get_expr_mapper(nInit);
+            paramMeta.paramDef->initializer = mInit(self, nInit);
         }
-        self->m_semContext.reg_param(paramMeta.m_paramDef);
+        self->m_semContext.reg_param(paramMeta.paramDef);
     }
 
     const TSNode nBody      = util::child_by_field_name(node, "body");
-    const StmtMapper mBody  = m_mapManager.get_stmt_mapper(nBody);
-    funcMeta->m_funcDef->body = as<CompoundStmt>(mBody(self, nBody));
+    const StmtMapper mBody  = mapManager.get_stmt_mapper(nBody);
+    funcMeta->funcDef->body = as<CompoundStmt>(mBody(self, nBody));
     self->m_semContext.leave_scope();
     self->m_semContext.unregister_return_type();
-    return funcMeta->m_funcDef;
+    return funcMeta->funcDef;
 }
 
 } // namespace astfri::csharp

@@ -21,10 +21,10 @@ class SrcCodeTransformer {
 private:
     friend maps::Mappers;
 
-    static ExprFactory& m_exprFact;
-    static StmtFactory& m_stmtFact;
-    static TypeFactory& m_typeFact;
-    static maps::MapManager& m_mapManager;
+    static ExprFactory& exprFact;
+    static StmtFactory& stmtFact;
+    static TypeFactory& typeFact;
+    static maps::MapManager& mapManager;
 
     TypeTranslator m_typeTrs;
     SemanticContext m_semContext;

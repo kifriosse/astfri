@@ -12,10 +12,10 @@
 
 namespace astfri::csharp {
 
-ExprFactory& SrcCodeTransformer::m_exprFact        = ExprFactory::get_instance();
-StmtFactory& SrcCodeTransformer::m_stmtFact        = StmtFactory::get_instance();
-TypeFactory& SrcCodeTransformer::m_typeFact        = TypeFactory::get_instance();
-maps::MapManager& SrcCodeTransformer::m_mapManager = maps::MapManager::get();
+ExprFactory& SrcCodeTransformer::exprFact        = ExprFactory::get_instance();
+StmtFactory& SrcCodeTransformer::stmtFact        = StmtFactory::get_instance();
+TypeFactory& SrcCodeTransformer::typeFact        = TypeFactory::get_instance();
+maps::MapManager& SrcCodeTransformer::mapManager = maps::MapManager::get();
 
 SrcCodeTransformer::SrcCodeTransformer(SymbolTable& symbTable) :
     m_typeTrs(symbTable),
@@ -26,7 +26,7 @@ SrcCodeTransformer::SrcCodeTransformer(SymbolTable& symbTable) :
 TranslationUnit SrcCodeTransformer::visit_comp_unit() {
     TranslationUnit trUnit;
     for (const auto metadata : this->m_semContext.get_type_metadata()) {
-        m_typeTrs.set_current_namespace(metadata->tb().m_treeNode);
+        m_typeTrs.set_current_namespace(metadata->tb().treeNode);
         bool added = false;
         for (auto& [node, src] : metadata->defs()) {
             if (! src)
@@ -34,7 +34,7 @@ TranslationUnit SrcCodeTransformer::visit_comp_unit() {
 
             m_currentSrc = src;
             m_typeTrs.set_current_src(src);
-            const StmtMapper mStmt = m_mapManager.get_stmt_mapper(node);
+            const StmtMapper mStmt = mapManager.get_stmt_mapper(node);
             Stmt* stmt             = mStmt(this, node);
             if (added)
                 continue;
