@@ -1,87 +1,6 @@
-#include <astfri-text/impl/pseudocode/PseudocodeVisitor.hpp>
+#include <astfri-text/impl/pseudocode/PseudocodeObjects.hpp>
 
 using namespace astfri::text;
-
-PseudocodeVisitor::PseudocodeVisitor(PseudocodeBuilder& builder, Config const& config) :
-    AbstractVisitor(builder),
-    m_builder(builder),
-    m_config(config),
-    m_isMethodCall(false),
-    m_isConstructorCall(false)
-{
-}
-
-void PseudocodeVisitor::reset_visitor()
-{
-    m_isMethodCall = false;
-    m_isConstructorCall = false;
-}
-
-void PseudocodeVisitor::visit(const DynamicType& /*type*/)
-{
-    m_builder.write_dynamic_type_word();
-}
-
-void PseudocodeVisitor::visit(const IntType& /*type*/)
-{
-    m_builder.write_int_type_word();
-}
-
-void PseudocodeVisitor::visit(const FloatType& /*type*/)
-{
-    m_builder.write_float_type_word();
-}
-
-void PseudocodeVisitor::visit(const CharType& /*type*/)
-{
-    m_builder.write_char_type_word();
-}
-
-void PseudocodeVisitor::visit(const BoolType& /*type*/)
-{
-    m_builder.write_bool_type_word();
-}
-
-void PseudocodeVisitor::visit(const VoidType& /*type*/)
-{
-    m_builder.write_void_type_word();
-}
-
-void PseudocodeVisitor::visit(const IndirectionType& type)
-{
-    accept_node(type.indirect);
-    m_builder.write_pointer_operator();
-}
-
-void PseudocodeVisitor::visit(const ClassType& type)
-{
-    m_builder.write_class_name(type.name);
-}
-
-void PseudocodeVisitor::visit(const InterfaceType& type)
-{
-    m_builder.write_interface_name(type.name);
-}
-
-void PseudocodeVisitor::visit(const LambdaType& type)
-{
-    m_builder.write_system_type(type.name);
-}
-
-void PseudocodeVisitor::visit(const IncompleteType& type)
-{
-    m_builder.write_system_type(type.name);
-}
-
-void PseudocodeVisitor::visit(const DeducedType& type)
-{
-    accept_node(type.realType); // TODO: auto / var ?
-}
-
-void PseudocodeVisitor::visit(const UnknownType& /*type*/)
-{
-    m_builder.write_unknown_type();
-}
 
 void PseudocodeVisitor::visit(const IntLiteralExpr& expr)
 {
@@ -116,22 +35,22 @@ void PseudocodeVisitor::visit(const NullLiteralExpr& /*expr*/)
 void PseudocodeVisitor::visit(const IfExpr& expr)
 {
     m_builder.write_if_word();
-    process_condition(expr.cond);
+    visit_condition(expr.cond);
     m_builder.write_space();
     m_builder.write_separator("?");
     m_builder.write_new_line();
     m_builder.increase_indentation();
-    accept_node(expr.iftrue);
+    expr.iftrue->accept(*this);
     m_builder.write_space();
     m_builder.write_separator(":");
     m_builder.write_new_line();
-    accept_node(expr.iffalse);
+    expr.iffalse->accept(*this);
     m_builder.decrease_indentation();
 }
 
 void PseudocodeVisitor::visit(const BinOpExpr& expr)
 {
-    accept_node(expr.left);
+    expr.left->accept(*this);
     m_builder.write_space();
     switch (expr.op)
     {
@@ -246,7 +165,7 @@ void PseudocodeVisitor::visit(const BinOpExpr& expr)
             break;
     }
     m_builder.write_space();
-    accept_node(expr.right);
+    expr.right->accept(*this);
 }
 
 void PseudocodeVisitor::visit(const UnaryOpExpr& expr)
@@ -255,46 +174,46 @@ void PseudocodeVisitor::visit(const UnaryOpExpr& expr)
     {
         case UnaryOpType::UNINITIALIZED:
             m_builder.write_operator("?");
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::LogicalNot:
             m_builder.write_operator("!");
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::Minus:
             m_builder.write_operator("-");
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::Plus:
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::Dereference:
             m_builder.write_deref_operator();
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::AddressOf:
             m_builder.write_address_operator();
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::PreIncrement:
             m_builder.write_operator("++");
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::PostIncrement:
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             m_builder.write_operator("++");
             break;
         case UnaryOpType::PreDecrement:
             m_builder.write_operator("--");
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
         case UnaryOpType::PostDecrement:
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             m_builder.write_operator("--");
             break;
         case UnaryOpType::BitFlip:
             m_builder.write_operator("~");
-            accept_node(expr.arg);
+            expr.arg->accept(*this);
             break;
     }
 }
@@ -313,7 +232,7 @@ void PseudocodeVisitor::visit(const MemberVarRefExpr& expr)
 {
     if (expr.owner)
     {
-        accept_node(expr.owner);
+        expr.owner->accept(*this);
         m_builder.write_separator(".");
     }
     m_builder.write_member_var_name(expr.member);
@@ -333,7 +252,7 @@ void PseudocodeVisitor::visit(const FunctionCallExpr& expr)
 {
     m_builder.write_call_word();
     m_builder.write_function_name(expr.name);
-    process_params_or_args(expr.args, false);
+    visit_args(expr.args);
 }
 
 void PseudocodeVisitor::visit(const MethodCallExpr& expr)
@@ -345,7 +264,7 @@ void PseudocodeVisitor::visit(const MethodCallExpr& expr)
     }
     if (expr.owner)
     {
-        accept_node(expr.owner);
+        expr.owner->accept(*this);
     }
     else
     {
@@ -354,21 +273,21 @@ void PseudocodeVisitor::visit(const MethodCallExpr& expr)
     m_builder.write_separator(".");
     m_isMethodCall = false;
     m_builder.write_method_name(expr.name);
-    process_params_or_args(expr.args, false);
+    visit_args(expr.args);
 }
 
 void PseudocodeVisitor::visit(const LambdaCallExpr& expr)
 {
     m_builder.write_call_word();
-    accept_node(expr.lambda);
-    process_params_or_args(expr.args, false);
+    expr.lambda->accept(*this);
+    visit_args(expr.args);
 }
 
 void PseudocodeVisitor::visit(const LambdaExpr& expr)
 {
     m_builder.write_lambda_word();
-    process_params_or_args(expr.params, false);
-    process_body(expr.body, m_config.functionBlockBracketNewLine);
+    visit_params(expr.params);
+    visit_block(expr.body, m_config.functionBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const ThisExpr& /*expr*/)
@@ -378,7 +297,7 @@ void PseudocodeVisitor::visit(const ThisExpr& /*expr*/)
 
 void PseudocodeVisitor::visit(const BaseExpr& /*expr*/)
 {
-    m_builder.write_text("super"); // TODO: super / base?
+    m_builder.write("super"); // super / base?
 }
 
 void PseudocodeVisitor::visit(const ConstructorCallExpr& expr)
@@ -390,30 +309,34 @@ void PseudocodeVisitor::visit(const ConstructorCallExpr& expr)
         m_builder.write_space();
     }
     m_isConstructorCall = true;
-    accept_node(expr.type);
+    expr.type->accept(*this);
     m_isConstructorCall = false;
-    process_params_or_args(expr.args, false);
+    visit_args(expr.args);
 }
 
 void PseudocodeVisitor::visit(const NewExpr& expr)
 {
     m_builder.write_new_word();
     m_isConstructorCall = true;
-    accept_node(expr.init);
+    expr.init->accept(*this);
     m_isConstructorCall = false;
 }
 
 void PseudocodeVisitor::visit(const DeleteExpr& expr)
 {
     m_builder.write_delete_word();
-    accept_node(expr.arg);
+    expr.arg->accept(*this);
 }
 
 void PseudocodeVisitor::visit(const BracketExpr& expr)
 {
     m_builder.write_left_bracket("(");
-    accept_node(expr.expr);
+    expr.expr->accept(*this);
     m_builder.write_right_bracket(")");
+}
+
+void PseudocodeVisitor::visit(const NamedExpr& /*expr*/)
+{
 }
 
 void PseudocodeVisitor::visit(const UnknownExpr& /*expr*/)

@@ -1,4 +1,4 @@
-#include <astfri-text/impl/pseudocode/PseudocodeVisitor.hpp>
+#include <astfri-text/impl/pseudocode/PseudocodeObjects.hpp>
 
 using namespace astfri::text;
 
@@ -73,7 +73,7 @@ void PseudocodeVisitor::visit(const CompoundStmt& stmt)
 {
     for (size_t i = 0; i < stmt.stmts.size(); ++i)
     {
-        accept_node(stmt.stmts.at(i));
+        stmt.stmts.at(i)->accept(*this);
         if (i < stmt.stmts.size() - 1)
         {
             m_builder.write_new_line();
@@ -87,27 +87,42 @@ void PseudocodeVisitor::visit(const ReturnStmt& stmt)
     if (stmt.val)
     {
         m_builder.write_space();
-        accept_node(stmt.val);
+        stmt.val->accept(*this);
     }
 }
 
 void PseudocodeVisitor::visit(const ExprStmt& stmt)
 {
-    accept_node(stmt.expr);
+    stmt.expr->accept(*this);
 }
 
 void PseudocodeVisitor::visit(const IfStmt& stmt)
 {
     m_builder.write_if_word();
-    process_condition(stmt.cond);
+    visit_condition(stmt.cond);
     m_builder.write_space();
-    process_body(stmt.iftrue, m_config.conditionBlockBracketNewLine);
+    visit_block(stmt.iftrue, m_config.conditionBlockBracketNewLine);
     if (stmt.iffalse)
     {
-        m_builder.write_new_line_or_space(m_config.elseConditionNewLine);
+        if (m_config.elseConditionNewLine)
+        {
+            m_builder.write_new_line();
+        }
+        else
+        {
+            m_builder.write_space();
+        }
         m_builder.write_else_word();
-        process_body(stmt.iffalse, m_config.conditionBlockBracketNewLine);
+        visit_block(stmt.iffalse, m_config.conditionBlockBracketNewLine);
     }
+}
+
+void PseudocodeVisitor::visit(const GotoLabelStmt& /*stmt*/)
+{
+}
+
+void PseudocodeVisitor::visit(const GotoStmt& /*stmt*/)
+{
 }
 
 void PseudocodeVisitor::visit(const CaseStmt& stmt)
@@ -116,7 +131,7 @@ void PseudocodeVisitor::visit(const CaseStmt& stmt)
     m_builder.write_space();
     for (size_t i = 0; i < stmt.exprs.size(); ++i)
     {
-        accept_node(stmt.exprs.at(i));
+        stmt.exprs.at(i)->accept(*this);
         if (i < stmt.exprs.size() - 1)
         {
             m_builder.write_comma_space();
@@ -124,7 +139,7 @@ void PseudocodeVisitor::visit(const CaseStmt& stmt)
     }
     m_builder.write_space();
     m_builder.write_do_word();
-    process_body(stmt.body, m_config.switchBlockBracketNewLine);
+    visit_block(stmt.body, m_config.switchBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const DefaultCaseStmt& stmt)
@@ -132,38 +147,38 @@ void PseudocodeVisitor::visit(const DefaultCaseStmt& stmt)
     m_builder.write_default_word();
     m_builder.write_space();
     m_builder.write_do_word();
-    process_body(stmt.body, m_config.switchBlockBracketNewLine);
+    visit_block(stmt.body, m_config.switchBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const SwitchStmt& stmt)
 {
     m_builder.write_switch_word();
-    process_condition(stmt.expr);
-    m_builder.write_opening_curl_bracket(m_config.switchBlockBracketNewLine, true);
+    visit_condition(stmt.expr);
+    m_builder.write_block_opening(m_config.switchBlockBracketNewLine, true);
     for (size_t i = 0; i < stmt.cases.size(); ++i)
     {
-        accept_node(stmt.cases.at(i));
+        stmt.cases.at(i)->accept(*this);
         if (i < stmt.cases.size() - 1)
         {
             m_builder.write_new_line();
         }
     }
-    m_builder.write_closing_curl_bracket(true);
+    m_builder.write_block_closing(true);
 }
 
 void PseudocodeVisitor::visit(const WhileStmt& stmt)
 {
     m_builder.write_while_word();
-    process_condition(stmt.cond);
+    visit_condition(stmt.cond);
     m_builder.write_space();
     m_builder.write_repeat_word();
-    process_body(stmt.body, m_config.loopBlockBracketNewLine);
+    visit_block(stmt.body, m_config.loopBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const DoWhileStmt& stmt)
 {
     m_builder.write_repeat_word();
-    process_body(stmt.body, m_config.loopBlockBracketNewLine);
+    visit_block(stmt.body, m_config.loopBlockBracketNewLine);
     if (m_config.dowhileConditionNewLine)
     {
         m_builder.write_new_line();
@@ -173,7 +188,7 @@ void PseudocodeVisitor::visit(const DoWhileStmt& stmt)
         m_builder.write_space();
     }
     m_builder.write_while_word();
-    process_condition(stmt.cond);
+    visit_condition(stmt.cond);
 }
 
 void PseudocodeVisitor::visit(const ForStmt& stmt)
@@ -181,17 +196,17 @@ void PseudocodeVisitor::visit(const ForStmt& stmt)
     m_builder.write_for_word();
     m_builder.write_space();
     m_builder.write_left_bracket("(");
-    accept_node(stmt.init);
+    stmt.init->accept(*this);
     m_builder.write_separator(";");
     m_builder.write_space();
-    accept_node(stmt.cond);
+    stmt.cond->accept(*this);
     m_builder.write_separator(";");
     m_builder.write_space();
-    accept_node(stmt.step);
+    stmt.step->accept(*this);
     m_builder.write_right_bracket(")");
     m_builder.write_space();
     m_builder.write_repeat_word();
-    process_body(stmt.body, m_config.loopBlockBracketNewLine);
+    visit_block(stmt.body, m_config.loopBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const ForEachStmt& stmt)
@@ -199,29 +214,28 @@ void PseudocodeVisitor::visit(const ForEachStmt& stmt)
     m_builder.write_foreach_word();
     m_builder.write_space();
     m_builder.write_left_bracket("(");
-    accept_node(stmt.var);
-    m_builder.write_text(" from container "); // TODO: create name from config
-    accept_node(stmt.container);
+    stmt.var->accept(*this);
+    m_builder.write(" from container "); // create name from config
+    stmt.container->accept(*this);
     m_builder.write_right_bracket(")");
     m_builder.write_space();
     m_builder.write_repeat_word();
-    process_body(stmt.body, m_config.loopBlockBracketNewLine);
+    visit_block(stmt.body, m_config.loopBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const ThrowStmt& stmt)
 {
     m_builder.write_throw_word();
-    accept_node(stmt.val);
+    stmt.val->accept(*this);
 }
 
 void PseudocodeVisitor::visit(const CatchStmt& stmt)
 {
     m_builder.write_catch_word();
-    //process_params_or_args(stmt.param, false); TODO: fix catch
-    process_body(stmt.body, m_config.trycatchBlockBracketNewLine);
+    visit_block(stmt.body, m_config.trycatchBlockBracketNewLine);
 }
 
-void PseudocodeVisitor::visit(const TryStmt& stmt)
+void PseudocodeVisitor::visit(const TryStmt& /*stmt*/)
 {
 }
 
@@ -232,22 +246,22 @@ void PseudocodeVisitor::visit(const UnknownStmt& /*stmt*/)
 
 void PseudocodeVisitor::visit(const LocalVarDefStmt& stmt)
 {
-    process_var_def(stmt, LOCAL_VAR);
+    visit_var_def(stmt, LOCAL_VAR);
 }
 
 void PseudocodeVisitor::visit(const ParamVarDefStmt& stmt)
 {
-    process_var_def(stmt, PARAM_VAR);
+    visit_var_def(stmt, PARAM_VAR);
 }
 
 void PseudocodeVisitor::visit(const MemberVarDefStmt& stmt)
 {
-    process_var_def(stmt, MEMBER_VAR);
+    visit_var_def(stmt, MEMBER_VAR);
 }
 
 void PseudocodeVisitor::visit(const GlobalVarDefStmt& stmt)
 {
-    process_var_def(stmt, GLOBAL_VAR);
+    visit_var_def(stmt, GLOBAL_VAR);
 }
 
 void PseudocodeVisitor::visit(const FunctionDefStmt& stmt)
@@ -259,11 +273,11 @@ void PseudocodeVisitor::visit(const FunctionDefStmt& stmt)
     m_builder.write_function_word();
     m_builder.write_space();
     m_builder.write_function_name(stmt.name);
-    process_params_or_args(stmt.params, false);
-    process_return_type(stmt.returnType);
+    visit_params(stmt.params);
+    visit_return_type(stmt.returnType);
     if (m_config.shFuncDefin)
     {
-        process_body(stmt.body, m_config.functionBlockBracketNewLine);
+        visit_block(stmt.body, m_config.functionBlockBracketNewLine);
         return;
     }
     m_builder.write_space();
@@ -275,7 +289,7 @@ void PseudocodeVisitor::visit(const MultiVarDefStmt& stmt)
 {
     m_builder.write_define_word();
     m_builder.write_space();
-    accept_node(stmt.defs.at(0)->type);
+    stmt.defs.at(0)->type->accept(*this);
     for (size_t i = 0; i < stmt.defs.size(); ++i)
     {
         m_builder.write_space();
@@ -285,7 +299,7 @@ void PseudocodeVisitor::visit(const MultiVarDefStmt& stmt)
             m_builder.write_space();
             m_builder.write_assign_operator();
             m_builder.write_space();
-            accept_node(stmt.defs.at(i)->initializer);
+            stmt.defs.at(i)->initializer->accept(*this);
         }
         if (i < stmt.defs.size() - 1)
         {
@@ -303,7 +317,7 @@ void PseudocodeVisitor::visit(const MethodDefStmt& stmt)
     ClassDefStmt* ownerClass = static_cast<ClassDefStmt*>(stmt.owner);
     if (m_config.shCoDeMeOwner && m_config.shCoDeMeTemplate && stmt.owner)
     {
-        process_generic_params_decl(ownerClass->tparams);
+        visit_generic_params_decl(ownerClass->tparams);
     }
     m_builder.write_method_word();
     m_builder.write_space();
@@ -314,15 +328,15 @@ void PseudocodeVisitor::visit(const MethodDefStmt& stmt)
         {
             if (m_config.shTemplateDeclar)
             {
-                process_params_or_args(ownerClass->tparams, true);
+                visit_generic_params(ownerClass->tparams);
             }
         }
         m_builder.write_separator("::");
     }
     m_builder.write_method_name(stmt.func->name);
-    process_params_or_args(stmt.func->params, false);
-    process_return_type(stmt.func->returnType);
-    process_body(stmt.func->body, m_config.functionBlockBracketNewLine);
+    visit_params(stmt.func->params);
+    visit_return_type(stmt.func->returnType);
+    visit_block(stmt.func->body, m_config.functionBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const BaseInitializerStmt& stmt)
@@ -333,14 +347,14 @@ void PseudocodeVisitor::visit(const BaseInitializerStmt& stmt)
     m_builder.write_space();
     // m_builder.write_class_name(stmt.base_);
     m_builder.write_class_name(stmt.type->name); // TODO check
-    process_params_or_args(stmt.args, false);
+    visit_args(stmt.args);
 }
 
-void PseudocodeVisitor::visit(const SelfInitializerStmt& stmt)
+void PseudocodeVisitor::visit(const SelfInitializerStmt& /*stmt*/)
 {
 }
 
-void PseudocodeVisitor::visit(const MemberInitializerStmt& stmt)
+void PseudocodeVisitor::visit(const MemberInitializerStmt& /*stmt*/)
 {
 }
 
@@ -355,7 +369,7 @@ void PseudocodeVisitor::visit(const ConstructorDefStmt& stmt)
         if (m_config.shTemplateDeclar && ! stmt.owner->tparams.empty())
         {
             m_builder.write_template_word();
-            process_params_or_args(stmt.owner->tparams, true);
+            visit_generic_params_decl(stmt.owner->tparams);
             m_builder.write_new_line();
         }
     }
@@ -367,13 +381,13 @@ void PseudocodeVisitor::visit(const ConstructorDefStmt& stmt)
         m_builder.write_class_name(stmt.owner->type->name); // TODO check
         if (! stmt.owner->tparams.empty() && m_config.shCoDeMeTemplate)
         {
-            process_params_or_args(stmt.owner->tparams, true);
+            visit_generic_params(stmt.owner->tparams);
         }
         m_builder.write_separator("::");
     }
     // m_builder.write_class_name(stmt.owner_->name_);
     m_builder.write_class_name(stmt.owner->type->name); // TODO check
-    process_params_or_args(stmt.params, false);
+    visit_params(stmt.params);
     if (! stmt.baseInit.empty())
     {
         for (size_t i = 0; i < stmt.baseInit.size(); ++i)
@@ -382,10 +396,10 @@ void PseudocodeVisitor::visit(const ConstructorDefStmt& stmt)
             m_builder.write_space();
             m_builder.write_separator("->");
             m_builder.write_space();
-            accept_node(stmt.baseInit.at(i));
+            stmt.baseInit.at(i)->accept(*this);
         }
     }
-    process_body(stmt.body, m_config.functionBlockBracketNewLine);
+    visit_block(stmt.body, m_config.functionBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const DestructorDefStmt& stmt)
@@ -399,7 +413,7 @@ void PseudocodeVisitor::visit(const DestructorDefStmt& stmt)
         if (m_config.shTemplateDeclar && ! stmt.owner->tparams.empty())
         {
             m_builder.write_template_word();
-            process_params_or_args(stmt.owner->tparams, true);
+            visit_generic_params(stmt.owner->tparams);
             m_builder.write_new_line();
         }
     }
@@ -411,7 +425,7 @@ void PseudocodeVisitor::visit(const DestructorDefStmt& stmt)
         m_builder.write_class_name(stmt.owner->type->name); // TODO check
         if (! stmt.owner->tparams.empty() && m_config.shCoDeMeTemplate)
         {
-            process_params_or_args(stmt.owner->tparams, true);
+            visit_generic_params(stmt.owner->tparams);
         }
         m_builder.write_separator("::");
     }
@@ -419,7 +433,7 @@ void PseudocodeVisitor::visit(const DestructorDefStmt& stmt)
     m_builder.write_class_name("~" + stmt.owner->type->name); // TODO check
     m_builder.write_left_bracket("(");
     m_builder.write_right_bracket(")");
-    process_body(stmt.body, m_config.functionBlockBracketNewLine);
+    visit_block(stmt.body, m_config.functionBlockBracketNewLine);
 }
 
 void PseudocodeVisitor::visit(const GenericParam& stmt)
@@ -436,7 +450,7 @@ void PseudocodeVisitor::visit(const InterfaceDefStmt& stmt)
     if (m_config.shTemplateDeclar && ! stmt.tparams.empty())
     {
         m_builder.write_template_word();
-        process_params_or_args(stmt.tparams, true);
+        visit_generic_params(stmt.tparams);
         m_builder.write_new_line();
     }
     m_builder.write_interface_word();
@@ -445,15 +459,15 @@ void PseudocodeVisitor::visit(const InterfaceDefStmt& stmt)
     m_builder.write_interface_name(stmt.type->name); // TODO check
     if (! stmt.bases.empty())
     {
-        process_relations(stmt.bases, true);
+        visit_relations(stmt.bases, true);
     }
-    m_builder.write_opening_curl_bracket(m_config.objectBlockBracketNewLine, true);
+    m_builder.write_block_opening(m_config.objectBlockBracketNewLine, true);
     if (m_config.shInterfDefin && m_config.shCoDeMeDeclar
         && ! stmt.methods.empty())
     {
-        process_method_decl(stmt.methods);
+        visit_method_decl(stmt.methods);
     }
-    m_builder.write_closing_curl_bracket(true);
+    m_builder.write_block_closing(true);
     m_builder.write_new_line();
 }
 
@@ -464,7 +478,7 @@ void PseudocodeVisitor::visit(const ClassDefStmt& stmt)
         if (m_config.shTemplateDeclar && ! stmt.tparams.empty())
         {
             m_builder.write_template_word();
-            process_params_or_args(stmt.tparams, true);
+            visit_generic_params(stmt.tparams);
             m_builder.write_new_line();
         }
         m_builder.write_class_word();
@@ -473,36 +487,36 @@ void PseudocodeVisitor::visit(const ClassDefStmt& stmt)
         m_builder.write_class_name(stmt.type->name); // TODO check
         if (! stmt.interfaces.empty())
         {
-            process_relations(stmt.interfaces, true);
+            visit_relations(stmt.interfaces, true);
         }
         if (! stmt.bases.empty())
         {
-            process_relations(stmt.bases, false);
+            visit_relations(stmt.bases, false);
         }
-        m_builder.write_opening_curl_bracket(m_config.objectBlockBracketNewLine, true);
+        m_builder.write_block_opening(m_config.objectBlockBracketNewLine, true);
         if (m_config.shClassDefin)
         {
             if (m_config.shMembVarDeclar && ! stmt.vars.empty())
             {
-                process_member_var_decl(stmt.vars);
+                visit_member_var_decl(stmt.vars);
             }
             if (m_config.shCoDeMeDeclar)
             {
                 if (! stmt.constructors.empty())
                 {
-                    process_constructor_decl(stmt.constructors);
+                    visit_constructor_decl(stmt.constructors);
                 }
                 if (! stmt.destructors.empty())
                 {
-                    process_destructor_decl(stmt.destructors);
+                    visit_destructor_decl(stmt.destructors);
                 }
                 if (! stmt.methods.empty())
                 {
-                    process_method_decl(stmt.methods);
+                    visit_method_decl(stmt.methods);
                 }
             }
         }
-        m_builder.write_closing_curl_bracket(true);
+        m_builder.write_block_closing(true);
         m_builder.write_new_line();
     }
     if (m_config.shCoDeMeDefin)
@@ -547,14 +561,17 @@ void PseudocodeVisitor::visit(const BreakStmt& /*stmt*/)
     m_builder.write_break_word();
 }
 
-void PseudocodeVisitor::process_var_def(const VarDefStmt& var, int vartype)
+// --------
+
+#pragma region duplication
+void PseudocodeVisitor::visit_var_def(const VarDefStmt& var, int vartype)
 {
     if (vartype != PARAM_VAR)
     {
         m_builder.write_define_word();
         m_builder.write_space();
     }
-    accept_node(var.type);
+    var.type->accept(*this);
     m_builder.write_space();
     if (vartype == LOCAL_VAR)
     {
@@ -577,54 +594,54 @@ void PseudocodeVisitor::process_var_def(const VarDefStmt& var, int vartype)
         m_builder.write_space();
         m_builder.write_assign_operator();
         m_builder.write_space();
-        accept_node(var.initializer);
+        var.initializer->accept(*this);
     }
 }
 
-void PseudocodeVisitor::process_return_type(Type* const& type)
+void PseudocodeVisitor::visit_return_type(Type* const& type)
 {
     m_builder.write_space();
     m_builder.write_returns_word();
     m_builder.write_space();
-    accept_node(type);
+    type->accept(*this);
 }
 
-void PseudocodeVisitor::process_generic_params_decl(const std::vector<GenericParam*>& vgeneric)
+void PseudocodeVisitor::visit_generic_params_decl(const std::vector<GenericParam*>& vgeneric)
 {
     if (m_config.shTemplateDeclar && ! vgeneric.empty())
     {
         m_builder.write_template_word();
-        process_params_or_args(vgeneric, true);
+        visit_generic_params(vgeneric);
         m_builder.write_new_word();
     }
 }
 
-void PseudocodeVisitor::process_member_var_decl(const std::vector<MemberVarDefStmt*>& vmembervars)
+void PseudocodeVisitor::visit_member_var_decl(const std::vector<MemberVarDefStmt*>& vmembervars)
 {
     std::vector<MemberVarDefStmt*> vfound{};
     if (try_find_access_mod(vmembervars, vfound, AccessModifier::Public))
     {
         m_builder.write_public_word();
-        process_member_var(vfound);
+        visit_member_var(vfound);
     }
     if (try_find_access_mod(vmembervars, vfound, AccessModifier::Private))
     {
         m_builder.write_private_word();
-        process_member_var(vfound);
+        visit_member_var(vfound);
     }
     if (try_find_access_mod(vmembervars, vfound, AccessModifier::Protected))
     {
         m_builder.write_protected_word();
-        process_member_var(vfound);
+        visit_member_var(vfound);
     }
     if (try_find_access_mod(vmembervars, vfound, AccessModifier::Internal))
     {
         m_builder.write_internal_word();
-        process_member_var(vfound);
+        visit_member_var(vfound);
     }
 }
 
-void PseudocodeVisitor::process_member_var(std::vector<MemberVarDefStmt*>& vmembervars)
+void PseudocodeVisitor::visit_member_var(std::vector<MemberVarDefStmt*>& vmembervars)
 {
     m_builder.write_space();
     m_builder.write_attributes_word();
@@ -642,32 +659,32 @@ void PseudocodeVisitor::process_member_var(std::vector<MemberVarDefStmt*>& vmemb
     vmembervars.clear();
 }
 
-void PseudocodeVisitor::process_constructor_decl(const std::vector<ConstructorDefStmt*>& vconstructors)
+void PseudocodeVisitor::visit_constructor_decl(const std::vector<ConstructorDefStmt*>& vconstructors)
 {
     std::vector<ConstructorDefStmt*> vfound{};
     if (try_find_access_mod(vconstructors, vfound, std::move(AccessModifier::Public)))
     {
         m_builder.write_public_word();
-        process_constructor(vfound);
+        visit_constructor(vfound);
     }
     if (try_find_access_mod(vconstructors, vfound, std::move(AccessModifier::Private)))
     {
         m_builder.write_private_word();
-        process_constructor(vfound);
+        visit_constructor(vfound);
     }
     if (try_find_access_mod(vconstructors, vfound, std::move(AccessModifier::Protected)))
     {
         m_builder.write_protected_word();
-        process_constructor(vfound);
+        visit_constructor(vfound);
     }
     if (try_find_access_mod(vconstructors, vfound, std::move(AccessModifier::Internal)))
     {
         m_builder.write_internal_word();
-        process_constructor(vfound);
+        visit_constructor(vfound);
     }
 }
 
-void PseudocodeVisitor::process_constructor(std::vector<ConstructorDefStmt*>& constr)
+void PseudocodeVisitor::visit_constructor(std::vector<ConstructorDefStmt*>& constr)
 {
     m_builder.write_space();
     m_builder.write_constructors_word();
@@ -677,14 +694,14 @@ void PseudocodeVisitor::process_constructor(std::vector<ConstructorDefStmt*>& co
     {
         // m_builder.write_class_name(constr.at(i)->owner_->name_);
         m_builder.write_class_name(constr.at(i)->owner->type->name); // TODO check
-        process_params_or_args(constr.at(i)->params, false);
+        visit_params(constr.at(i)->params);
         m_builder.write_new_line();
     }
     m_builder.decrease_indentation();
     constr.clear();
 }
 
-void PseudocodeVisitor::process_destructor_decl(const std::vector<DestructorDefStmt*>& vdestructors)
+void PseudocodeVisitor::visit_destructor_decl(const std::vector<DestructorDefStmt*>& vdestructors)
 {
     m_builder.write_destructors_word();
     m_builder.write_new_line();
@@ -700,32 +717,32 @@ void PseudocodeVisitor::process_destructor_decl(const std::vector<DestructorDefS
     m_builder.decrease_indentation();
 }
 
-void PseudocodeVisitor::process_method_decl(const std::vector<MethodDefStmt*>& vmethods)
+void PseudocodeVisitor::visit_method_decl(const std::vector<MethodDefStmt*>& vmethods)
 {
     std::vector<MethodDefStmt*> vfound{};
     if (try_find_access_mod(vmethods, vfound, AccessModifier::Public))
     {
         m_builder.write_public_word();
-        process_method(vfound);
+        visit_method(vfound);
     }
     if (try_find_access_mod(vmethods, vfound, AccessModifier::Private))
     {
         m_builder.write_private_word();
-        process_method(vfound);
+        visit_method(vfound);
     }
     if (try_find_access_mod(vmethods, vfound, AccessModifier::Protected))
     {
         m_builder.write_protected_word();
-        process_method(vfound);
+        visit_method(vfound);
     }
     if (try_find_access_mod(vmethods, vfound, AccessModifier::Internal))
     {
         m_builder.write_internal_word();
-        process_method(vfound);
+        visit_method(vfound);
     }
 }
 
-void PseudocodeVisitor::process_method(std::vector<MethodDefStmt*>& meth)
+void PseudocodeVisitor::visit_method(std::vector<MethodDefStmt*>& meth)
 {
     m_builder.write_space();
     m_builder.write_methods_word();
@@ -747,10 +764,11 @@ void PseudocodeVisitor::process_method(std::vector<MethodDefStmt*>& meth)
             m_builder.write_separator(" -> ");
         }
         m_builder.write_method_name(meth.at(i)->func->name);
-        process_params_or_args(meth.at(i)->func->params, false);
-        process_return_type(meth.at(i)->func->returnType);
+        visit_params(meth.at(i)->func->params);
+        visit_return_type(meth.at(i)->func->returnType);
         m_builder.write_new_line();
     }
     m_builder.decrease_indentation();
     meth.clear();
 }
+#pragma endregion

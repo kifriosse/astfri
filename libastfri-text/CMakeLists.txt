@@ -1,28 +1,22 @@
 add_library(astfri-text)
 
 target_sources(astfri-text PRIVATE
-  astfri-text/impl/AbstractBuilder.cpp
-  astfri-text/impl/AbstractVisitor.cpp
   astfri-text/impl/Config.cpp
-  astfri-text/impl/Exporter.cpp
+  astfri-text/impl/BaseObjects.cpp
   astfri-text/impl/TextLibManager.cpp
-  astfri-text/impl/pseudocode/HtmlTextBuilder.cpp
+  astfri-text/impl/pseudocode/HtmlBuilder.cpp
   astfri-text/impl/pseudocode/PlainTextBuilder.cpp
-  astfri-text/impl/pseudocode/PseudocodeBuilder.cpp
-  astfri-text/impl/pseudocode/PseudocodeStmtVisitor.cpp
-  astfri-text/impl/pseudocode/PseudocodeVisitor.cpp
+  astfri-text/impl/pseudocode/PseudocodeObjects.cpp
+  astfri-text/impl/pseudocode/PseudoStmtVisitor.cpp
+  astfri-text/impl/pseudocode/PseudoExprVisitor.cpp
+  astfri-text/impl/pseudocode/PseudoTypeVisitor.cpp
 )
 
 target_sources(astfri-text PUBLIC FILE_SET headers TYPE HEADERS FILES
-  astfri-text/impl/pseudocode/HtmlTextBuilder.hpp
-  astfri-text/impl/pseudocode/PlainTextBuilder.hpp
-  astfri-text/impl/pseudocode/PseudocodeBuilder.hpp
-  astfri-text/impl/pseudocode/PseudocodeVisitor.hpp
-  astfri-text/impl/AbstractBuilder.hpp
-  astfri-text/impl/AbstractVisitor.hpp
-  astfri-text/impl/Exporter.hpp
-  astfri-text/TextLibManager.hpp
+  astfri-text/impl/pseudocode/PseudocodeObjects.hpp
+  astfri-text/impl/BaseObjects.hpp
   astfri-text/Config.hpp
+  astfri-text/TextLibManager.hpp
 )
 
 target_include_directories(astfri-text PUBLIC
