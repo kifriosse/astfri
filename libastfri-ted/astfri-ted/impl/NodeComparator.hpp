@@ -8,13 +8,49 @@ namespace astfri::ted {
 
 class NodeComparator {
 public:
-    NodeComparator(const AttributeConfig& config);
+    explicit NodeComparator(const AttributeConfig& config);
     bool equal(const NodeReference& a, const NodeReference& b) const;
 
 private:
-    bool equal_expr(astfri::Expr* a, astfri::Expr* b) const;
-    bool equal_stmt(astfri::Stmt* a, astfri::Stmt* b) const;
-    bool equal_type(astfri::Type* a, astfri::Type* b) const;
+    bool equal_expr(const astfri::Expr* a, const astfri::Expr* b) const;
+    bool equal_stmt(const astfri::Stmt* a, const astfri::Stmt* b) const;
+    bool equal_type(const astfri::Type* a, const astfri::Type* b) const;
+
+    // Expr
+    bool equal_attributes(const IntLiteralExpr& a, const IntLiteralExpr& b) const;
+    bool equal_attributes(const FloatLiteralExpr& a, const FloatLiteralExpr& b) const;
+    bool equal_attributes(const CharLiteralExpr& a, const CharLiteralExpr& b) const;
+    bool equal_attributes(const StringLiteralExpr& a, const StringLiteralExpr& b) const;
+    bool equal_attributes(const BoolLiteralExpr& a, const BoolLiteralExpr& b) const;
+    bool equal_attributes(const BinOpExpr& a, const BinOpExpr& b) const;
+    bool equal_attributes(const UnaryOpExpr& a, const UnaryOpExpr& b) const;
+    bool equal_attributes(const ParamVarRefExpr& a, const ParamVarRefExpr& b) const;
+    bool equal_attributes(const LocalVarRefExpr& a, const LocalVarRefExpr& b) const;
+    bool equal_attributes(const MemberVarRefExpr& a, const MemberVarRefExpr& b) const;
+    bool equal_attributes(const GlobalVarRefExpr& a, const GlobalVarRefExpr& b) const;
+    bool equal_attributes(const ClassRefExpr& a, const ClassRefExpr& b) const;
+    bool equal_attributes(const FunctionCallExpr& a, const FunctionCallExpr& b) const;
+    bool equal_attributes(const MethodCallExpr& a, const MethodCallExpr& b) const;
+
+    // Stmt
+    bool equal_attributes(const LocalVarDefStmt& a, const LocalVarDefStmt& b) const;
+    bool equal_attributes(const ParamVarDefStmt& a, const ParamVarDefStmt& b) const;
+    bool equal_attributes(const MemberVarDefStmt& a, const MemberVarDefStmt& b) const;
+    bool equal_attributes(const GlobalVarDefStmt& a, const GlobalVarDefStmt& b) const;
+    bool equal_attributes(const FunctionDefStmt& a, const FunctionDefStmt& b) const;
+    bool equal_attributes(const MethodDefStmt& a, const MethodDefStmt& b) const;
+    bool equal_attributes(const ConstructorDefStmt& a, const ConstructorDefStmt& b) const;
+    bool equal_attributes(const GenericParam& a, const GenericParam& b) const;
+    bool equal_attributes(const ClassDefStmt& a, const ClassDefStmt& b) const;
+    bool equal_attributes(const InterfaceDefStmt& a, const InterfaceDefStmt& b) const;
+    bool equal_attributes(const BaseInitializerStmt& a, const BaseInitializerStmt& b) const;
+    bool equal_attributes(const MemberInitializerStmt& a, const MemberInitializerStmt& b) const;
+
+    // Type
+    bool equal_attributes(const ClassType& a, const ClassType& b) const;
+    bool equal_attributes(const InterfaceType& a, const InterfaceType& b) const;
+    bool equal_attributes(const LambdaType& a, const LambdaType& b) const;
+    bool equal_attributes(const IncompleteType& a, const IncompleteType& b) const;
 
 private:
     const AttributeConfig m_config;
