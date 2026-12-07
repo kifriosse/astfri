@@ -102,7 +102,7 @@ FunctionDefStmt* SrcCodeTransformer::make_func_stmt(const TSNode& node, const bo
 
     m_semContext.reg_return(retType);
 
-    funcDef->retType = retType;
+    funcDef->returnType = retType;
     funcDef->name    = util::extract_text(nName, src_str());
     funcDef->params  = make_param_list(nParam, false);
     funcDef->body    = as<CompoundStmt>(mBody(this, nBody));

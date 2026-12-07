@@ -6,6 +6,9 @@
 namespace astfri {
 
 
+namespace tp {
+
+
 template<typename T>
 constexpr ReqPtr<T>::ReqPtr() : m_ptr(nullptr) {
 }
@@ -90,6 +93,9 @@ constexpr void ReqPtr<T>::check_uninitialized([[maybe_unused]] T *ptr) {
     }
 #endif
 }
+
+
+} // namespace tp
 
 
 } // namespace astfri

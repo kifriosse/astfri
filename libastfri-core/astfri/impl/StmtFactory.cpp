@@ -98,7 +98,7 @@ FunctionDefStmt *StmtFactory::mk_function_def(
         [&name, &params, retType, body](FunctionDefStmt &f){
             f.name = std::move(name);
             f.params = std::move(params);
-            f.retType = retType;
+            f.returnType = retType;
             f.body = body;
         });
 }

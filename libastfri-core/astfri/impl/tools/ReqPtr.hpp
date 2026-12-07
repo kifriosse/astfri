@@ -7,6 +7,9 @@
 namespace astfri {
 
 
+namespace tp {
+
+
 /**
  * @brief Safe wrapper for raw pointer. Throws in debug build when used without being initialized.
  *
@@ -136,6 +139,9 @@ private:
     /** @brief Wrapped raw pointer. */
     T *m_ptr;
 };
+
+
+} // namespace tp
 
 
 } // namespace astfri

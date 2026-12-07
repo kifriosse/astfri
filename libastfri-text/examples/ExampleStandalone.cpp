@@ -25,7 +25,7 @@ astfri::TranslationUnit prepareTU() {
     astfri::TranslationUnit tu;
     astfri::FunctionDefStmt *f = stmt.mk_function_def();
     f->name = "bubble";
-    f->retType = type.mk_void();
+    f->returnType = type.mk_void();
     f->params = {stmt.mk_param_var_def("xs", type.mk_class("List", {}), nullptr)};
     f->body = stmt.mk_compound({});
     f->body->stmts.push_back(

@@ -5,6 +5,9 @@
 namespace astfri {
 
 
+namespace tp {
+
+
 template<typename T>
 constexpr OptPtr<T>::OptPtr() : m_state(Uninitialized{}) {
 }
@@ -140,6 +143,9 @@ template<typename T>
 T *OptPtr<T>::get_value_unsafe() const {
     return std::get<Value>(m_state).ptr;
 }
+
+
+} // namespace tp
 
 
 } // namespace astfri

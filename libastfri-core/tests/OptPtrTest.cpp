@@ -2,13 +2,16 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+using namespace astfri;
+using namespace astfri::tp;
+
 
 TEST_CASE( "OptPtr const access throws on uninitialized", "[tools]" ) {
     using Dummy = struct {
         int val;
     };
 
-    const astfri::OptPtr<Dummy> ptr;
+    const OptPtr<Dummy> ptr;
 
     SECTION("dereferencing") {
       REQUIRE_THROWS_AS(*ptr, astfri::UninitializedException);

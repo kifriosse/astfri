@@ -31,12 +31,12 @@ target_sources(astfri-core
       astfri/impl/TypeInfo.inl
       astfri/impl/Utils.hpp
       astfri/impl/Visitor.hpp
-      astfri/impl/tools/Either.hpp
       astfri/impl/tools/Exceptions.hpp
       astfri/impl/tools/OptPtr.hpp
       astfri/impl/tools/OptPtr.inl
       astfri/impl/tools/ReqPtr.hpp
       astfri/impl/tools/ReqPtr.inl
+      astfri/impl/tools/SumPtr.hpp
 )
 
 target_compile_definitions(astfri-core PUBLIC ASTFRI_VERSION="${ASTFRI_VERSION}")

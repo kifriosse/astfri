@@ -9,6 +9,9 @@
 namespace astfri {
 
 
+namespace tp {
+
+
 /**
  * @brief Our none literal type for @c OptPtr type.
  */
@@ -221,6 +224,9 @@ private:
     /** @brief Holds the state of this wrapper. */
     std::variant<Uninitialized, None, Value> m_state;
 };
+
+
+} // tp
 
 
 } // astfri

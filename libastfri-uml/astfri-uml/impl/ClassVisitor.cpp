@@ -111,7 +111,7 @@ void ClassVisitor::visit(const astfri::MemberVarDefStmt& stmt) {
 }
 
 void ClassVisitor::visit(const astfri::FunctionDefStmt& stmt) {
-    stmt.retType->accept(*this);
+    stmt.returnType->accept(*this);
     this->currentMethod_.retType_          = this->currentVariable_.type_;
     this->currentMethod_.returnIsIndirect_ = this->currentVariable_.isIndirect_;
     this->currentMethod_.name_             = stmt.name;
