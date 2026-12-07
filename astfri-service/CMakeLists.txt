@@ -1,6 +1,10 @@
 add_executable(astfri-service)
 
-target_sources(astfri-service PRIVATE main.cpp)
+target_sources(astfri-service PRIVATE
+	main.cpp
+	input.cpp
+	output.cpp
+	shm_server.cpp)
 
 target_link_libraries(astfri-service PRIVATE
   astfri-core
