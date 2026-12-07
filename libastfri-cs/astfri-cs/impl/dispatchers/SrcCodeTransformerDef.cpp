@@ -263,8 +263,8 @@ Stmt* SrcCodeTransformer::visit_method_def(SrcCodeTransformer* self, const TSNod
     // if method could be resolved
     if (methodMeta && methodMeta->methodDef) {
         auto& methodDef = methodMeta->methodDef;
-        self->semContext_.enter_scope();
-        self->semContext_.reg_return(methodDef->func->returnType);
+        self->m_semContext.enter_scope();
+        self->m_semContext.reg_return(methodDef->func->returnType);
 
         for (auto& [paramDef, nParam, nInit] : methodMeta->params) {
             if (! ts_node_is_null(nInit)) {
@@ -315,8 +315,8 @@ Stmt* SrcCodeTransformer::visit_func_stmt(SrcCodeTransformer* self, const TSNode
     if (! funcMeta->funcDef)
         return self->make_func_stmt(node, false);
 
-    self->semContext_.enter_scope();
-    self->semContext_.reg_return(funcMeta->funcDef->returnType);
+    self->m_semContext.enter_scope();
+    self->m_semContext.reg_return(funcMeta->funcDef->returnType);
     for (const auto& paramMeta : funcMeta->params) {
         if (const TSNode nInit = paramMeta.nInit; ! ts_node_is_null(nInit)) {
             const ExprMapper mInit          = mapManager.get_expr_mapper(nInit);

@@ -335,7 +335,7 @@ void PseudocodeVisitor::visit(const BracketExpr& expr)
     m_builder.write_right_bracket(")");
 }
 
-void PseudocodeVisitor::visit(const NamedExpr& /*expr*/)
+void PseudocodeVisitor::visit(const NamedParamExpr& /*expr*/)
 {
 }
 

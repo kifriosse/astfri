@@ -29,7 +29,6 @@ target_sources(astfri-cs PUBLIC FILE_SET headers TYPE HEADERS FILES
         astfri-cs/ASTBuilder.hpp
         astfri-cs/Config.hpp
         astfri-cs/SDKProfile.hpp
-        astfri-cs/impl/ASTBuilder.inl
         astfri-cs/impl/CSFwd.hpp
         astfri-cs/impl/SemanticContext.inl
         astfri-cs/impl/data/AccessType.hpp

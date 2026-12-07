@@ -13,19 +13,19 @@ bool NodeComparator::equal(const NodeReference& a, const NodeReference& b) const
 }
 
 
-bool NodeComparator::equal_expr(astfri::Expr* a, astfri::Expr* b) const {
+bool NodeComparator::equal_expr(const astfri::Expr* a, const astfri::Expr* b) const {
     (void)a;
     (void)b;
     throw std::logic_error("equal_expr: not implemented yet!");
 
 }
-bool NodeComparator::equal_stmt(astfri::Stmt* a, astfri::Stmt* b) const {
+bool NodeComparator::equal_stmt(const astfri::Stmt* a, const astfri::Stmt* b) const {
     (void)a;
     (void)b;
     throw std::logic_error("equal_stmt: not implemented yet!");
 
 }
-bool NodeComparator::equal_type(astfri::Type* a, astfri::Type* b) const {
+bool NodeComparator::equal_type(const astfri::Type* a, const astfri::Type* b) const {
     (void)a;
     (void)b;
     throw std::logic_error("equal_type: not implemented yet!");

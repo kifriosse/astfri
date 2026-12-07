@@ -433,7 +433,7 @@ public:
     void visit(const NewExpr& expr) override;
     void visit(const DeleteExpr& expr) override;
     void visit(const BracketExpr& expr) override;
-    void visit(const NamedExpr& expr) override;
+    void visit(const NamedParamExpr& expr) override;
     void visit(const UnknownExpr& expr) override;
     #pragma endregion
 
