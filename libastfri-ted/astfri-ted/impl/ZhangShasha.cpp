@@ -9,10 +9,10 @@ ZhangShasha::ZhangShasha(const TedIndex& tedIndex1, const TedIndex& tedIndex2, C
     m_tedIndex2(tedIndex2),
     m_costs(costs),
     m_comparator(comparator),
-    m_td(tedIndex1.node_count(),
-               std::vector<int>(tedIndex2.node_count(), 0)),
+    m_td(tedIndex1.node_count() + 1,
+               std::vector<int>(tedIndex2.node_count() + 1, 0)),
 
-    m_fd(tedIndex1.node_count() + 1, // + 1 pre prazdne stromy
+    m_fd(tedIndex1.node_count() + 1, // + 1 for empty trees
                std::vector<int>(tedIndex2.node_count() + 1, 0)) { }
 
 int ZhangShasha::calculate_treedistance() {
@@ -25,10 +25,9 @@ int ZhangShasha::calculate_treedistance() {
         }
     }
 
-    return this->m_td[this->m_tedIndex1.node_count() - 1][this->m_tedIndex2.node_count() - 1];
+    return this->m_td[this->m_tedIndex1.node_count()][this->m_tedIndex2.node_count()];
 }
 
-// private
 
 bool ZhangShasha::are_nodes_equal(int i, int j) const {
     return this->m_comparator.equal(this->m_tedIndex1.nodes[i], this->m_tedIndex2.nodes[j]);
@@ -38,15 +37,15 @@ void ZhangShasha::calculate_treedistance(int i, int j) {
     const int li = this->m_tedIndex1.l[i];
     const int lj = this->m_tedIndex2.l[j];
     
-    // zakladny stav
+    // base state
     this->m_fd[li - 1][lj - 1] = 0;
 
-    // nulty riadok
+    // 0th row
     for (int j1 = lj; j1 <= j; ++j1) {
         this->m_fd[li - 1][j1] = this->m_fd[li - 1][j1 - 1] + this->m_costs.insert;
     }
 
-    // nulty stlpec
+    // 0th column
     for (int i1 = li; i1 <= i; ++i1) {
         this->m_fd[i1][lj - 1] = this->m_fd[i1 - 1][lj - 1] + this->m_costs.remove;
     }
@@ -54,7 +53,7 @@ void ZhangShasha::calculate_treedistance(int i, int j) {
     for (int i1 = li; i1 <= i; ++i1) {
         for (int j1 = lj; j1 <= j; ++j1) {
             
-            // ak sa rovna, stale robime s 2 stromami
+            // if equal, then we are still working iwith 2 trees
             if (this->m_tedIndex1.l[i1] == li && this->m_tedIndex2.l[j1] == lj) {
                 this->m_fd[i1][j1] = std::min({
                     this->m_fd[i1 - 1][j1] + this->m_costs.remove,
@@ -64,29 +63,24 @@ void ZhangShasha::calculate_treedistance(int i, int j) {
                         (this->are_nodes_equal(i1, j1) ? 0 : this->m_costs.rename)
                 });
 
-                // nakolko tu robime zo stromami, vyratali sme skutocnu 
-                // treedist a nie forestdist, takze hodnotu ulozime
-                this->m_td[i1 - 1][j1 - 1] = this->m_fd[i1][j1];
+                // because in this branch of code it's a tree we are working with and not forests,
+                // save the actual tree distance, NOT the forest distance
+                this->m_td[i1][j1] = this->m_fd[i1][j1];
 
             // forest
             } else {
                 this->m_fd[i1][j1] = std::min({
-                    // tieto 2 operacie funguju lokalne na 1 uzle, pretoze
-                    // sa deti len posunu v lese
+                    // delete i1: its children just move one level up
+                    // and become trees in the forest, nothing else changes
                     this->m_fd[i1 - 1][j1] + this->m_costs.remove,
                     this->m_fd[i1][j1 - 1] + this->m_costs.insert,
                     
-                    // tu sa NErobi rename na jednom uzle!
-                    // rename (transformovanie) jedneho uzla by to
-                    // ignorovalo cely les pod nim a narusilo strukturu
+                    // it is NOT enough to rename just one node
+                    // renaming of one node would ignore the structure underneath it
                     //
-                    // preto sa robi transformacia celeho podstromu a
-                    // cena, operacii, kolko by stalo transformovat taky
-                    // podstrom je uz vypocitana v treedistance
-                    //
-                    //
+                    // cost of how much it would take to transform such subtree is ALREADY calculated in treedistance matrix
                     this->m_fd[this->m_tedIndex1.l[i1] - 1][this->m_tedIndex2.l[j1] - 1] 
-                        + this->m_td[i1 - 1][j1 - 1]
+                        + this->m_td[i1][j1]
                 });
             }
 
