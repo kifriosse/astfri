@@ -12,21 +12,9 @@ enum class State : std::uint32_t
     Response = 2
 };
 
-enum class OutputResult : std::uint32_t
-{
-    Done = 0,
-    More = 2
-};
-
 struct SharedMemoryHeader
 {
-    std::uint32_t block_count;
-    std::uint32_t block_size;
     std::uint32_t heartbeat;
-};
-
-struct BlockHeader
-{
     std::uint32_t state;
     std::uint32_t input_type;
     std::uint32_t output_type;
@@ -36,8 +24,7 @@ struct BlockHeader
     std::uint32_t output_size;
 };
 
-static_assert(sizeof(SharedMemoryHeader) == 12);
-static_assert(sizeof(BlockHeader) == 28);
+static_assert(sizeof(SharedMemoryHeader) == 32);
 
 } // namespace astfri::service::shm
 

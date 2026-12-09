@@ -7,13 +7,13 @@
 
 #include <llvm/Support/FileSystem.h>
 
-#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
+#include <format>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -30,7 +30,7 @@ bool check_size_read(std::error_code size_error, const std::filesystem::path& sh
 {
     if (size_error)
     {
-        std::cerr << "Cannot read size of " << shared_memory_path.string() << "\n";
+        std::cerr << std::format("Cannot read size of {}\n", shared_memory_path.string());
         return false;
     }
     return true;
@@ -40,7 +40,7 @@ bool check_file_opened(llvm::Expected<llvm::sys::fs::file_t>& file)
 {
     if (! file)
     {
-        std::cerr << llvm::toString(file.takeError()) << "\n";
+        std::cerr << llvm::toString(file.takeError()) + "\n";
         return false;
     }
     return true;
@@ -50,7 +50,7 @@ bool check_file_mapped(std::error_code map_error, const std::filesystem::path& s
 {
     if (map_error)
     {
-        std::cerr << "Cannot map " << shared_memory_path.string() << "\n";
+        std::cerr << std::format("Cannot map {}\n", shared_memory_path.string());
         return false;
     }
     return true;
@@ -79,33 +79,12 @@ void exit_if_backend_gone(Heartbeat& heartbeat)
     }
 }
 
-void send_output(shm::BlockHeader& header, char* output_area, std::size_t capacity,
-                 const std::string& output, std::uint32_t final_result, Heartbeat& heartbeat)
+void send_output(shm::SharedMemoryHeader& header, char* output_area, const std::string& output, std::uint32_t output_result)
 {
-    std::atomic_ref<std::uint32_t> state(header.state);
-    std::size_t sent = 0;
-
-    while (true)
-    {
-        std::size_t part = std::min(capacity, output.size() - sent);
-        std::memcpy(output_area, output.data() + sent, part);
-        sent += part;
-
-        header.output_size = static_cast<std::uint32_t>(part);
-        header.output_result = sent < output.size() ? static_cast<std::uint32_t>(shm::OutputResult::More) : final_result;
-        state.store(static_cast<std::uint32_t>(shm::State::Response), std::memory_order_release);
-
-        if (sent == output.size())
-        {
-            return;
-        }
-
-        while (state.load(std::memory_order_acquire) != static_cast<std::uint32_t>(shm::State::Request))
-        {
-            exit_if_backend_gone(heartbeat);
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        }
-    }
+    std::memcpy(output_area, output.data(), output.size());
+    header.output_size = static_cast<std::uint32_t>(output.size());
+    header.output_result = output_result;
+    std::atomic_ref<std::uint32_t>(header.state).store(static_cast<std::uint32_t>(shm::State::Response), std::memory_order_release);
 }
 
 void clear_classes(astfri::TranslationUnit& tu)
@@ -119,22 +98,23 @@ void clear_classes(astfri::TranslationUnit& tu)
         def->tparams.clear();
         def->interfaces.clear();
         def->bases.clear();
+        def->baseTypes.clear();
+        def->interfaceTypes.clear();
+        def->incompleteBases.clear();
     }
     for (astfri::InterfaceDefStmt* def : tu.interfaces)
     {
         def->methods.clear();
         def->tparams.clear();
         def->bases.clear();
+        def->baseTypes.clear();
     }
 }
 
-void handle_request(std::size_t index, shm::BlockHeader& header, char* data, std::size_t block_size, Heartbeat& heartbeat)
+void handle_request(shm::SharedMemoryHeader& header, char* data, std::size_t data_size)
 {
-    std::cerr << "shm request: block=" << index
-              << " input_type=" << header.input_type
-              << " output_type=" << header.output_type
-              << " input_size=" << header.input_size
-              << " config_size=" << header.config_size << "\n";
+    std::cerr << std::format("shm request: input_type={} output_type={} input_size={} config_size={}\n",
+                             header.input_type, header.output_type, header.input_size, header.config_size);
 
     std::string output;
     std::uint32_t output_result = EXIT_OK;
@@ -169,17 +149,20 @@ void handle_request(std::size_t index, shm::BlockHeader& header, char* data, std
     clear_classes(tu);
 
     char* output_area = data + header.input_size + header.config_size;
-    std::size_t capacity = block_size - sizeof(shm::BlockHeader) - header.input_size - header.config_size;
-    send_output(header, output_area, capacity, output, output_result, heartbeat);
+    std::size_t capacity = data_size - header.input_size - header.config_size;
+    if (output.size() > capacity)
+    {
+        output = std::string("Output does not fit into shared memory").substr(0, capacity);
+        output_result = EXIT_OUTPUT_LIB_ERROR;
+    }
+    send_output(header, output_area, output, output_result);
 
-    std::cerr << "shm response: block=" << index
-              << " output_result=" << output_result
-              << " output_size=" << output.size() << "\n";
+    std::cerr << std::format("shm response: output_result={} output_size={}\n", output_result, output.size());
 }
 
 } // namespace
 
-bool run_shm_server(const std::filesystem::path& shared_memory_path, std::size_t block_index)
+bool run_shm_server(const std::filesystem::path& shared_memory_path)
 {
     namespace fs = llvm::sys::fs;
 
@@ -204,24 +187,20 @@ bool run_shm_server(const std::filesystem::path& shared_memory_path, std::size_t
         return false;
     }
 
-    auto* shm_header = reinterpret_cast<shm::SharedMemoryHeader*>(shared_memory.data());
-    const std::uint32_t block_count = shm_header->block_count;
-    const std::uint32_t block_size  = shm_header->block_size;
-    char* first_block = shared_memory.data() + sizeof(shm::SharedMemoryHeader);
+    shm::SharedMemoryHeader* header = reinterpret_cast<shm::SharedMemoryHeader*>(shared_memory.data());
+    char* data = shared_memory.data() + sizeof(shm::SharedMemoryHeader);
+    const std::size_t data_size = shared_memory_size - sizeof(shm::SharedMemoryHeader);
 
-    std::cerr << "shm ready: " << shared_memory_path.string() << ", block " << block_index << " of " << block_count << " x " << block_size << " B\n";
+    std::cerr << std::format("shm ready: {}, {} B\n", shared_memory_path.string(), shared_memory_size);
 
-    Heartbeat heartbeat{std::atomic_ref<std::uint32_t>(shm_header->heartbeat), 0, std::chrono::steady_clock::now()};
-
-    char* block = first_block + block_index * block_size;
-    auto* header = reinterpret_cast<shm::BlockHeader*>(block);
+    Heartbeat heartbeat{std::atomic_ref<std::uint32_t>(header->heartbeat), 0, std::chrono::steady_clock::now()};
     std::atomic_ref<std::uint32_t> state(header->state);
 
     while (true)
     {
         if (state.load(std::memory_order_acquire) == static_cast<std::uint32_t>(shm::State::Request))
         {
-            handle_request(block_index, *header, block + sizeof(shm::BlockHeader), block_size, heartbeat);
+            handle_request(*header, data, data_size);
         }
 
         exit_if_backend_gone(heartbeat);

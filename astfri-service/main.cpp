@@ -39,8 +39,7 @@ int main(int argc, const char** argv)
         ("input-file", "Input source file", cxxopts::value<std::string>())
         ("output", "Type of output library", cxxopts::value<std::string>())
         ("output-config-file", "Output config file", cxxopts::value<std::string>()->default_value(""))
-        ("shm-serve", "Run as shared-memory server on the given block file", cxxopts::value<std::string>())
-        ("block", "Shared-memory block served by this process", cxxopts::value<std::size_t>()->default_value("0"))
+        ("shm-serve", "Run as shared-memory server on the given file", cxxopts::value<std::string>())
     ;
 
     auto result = options.parse(argc, argv);
@@ -64,7 +63,7 @@ int main(int argc, const char** argv)
 
     if (result.count("shm-serve"))
     {
-        return astfri::service::run_shm_server(result["shm-serve"].as<std::string>(), result["block"].as<std::size_t>())
+        return astfri::service::run_shm_server(result["shm-serve"].as<std::string>())
             ? EXIT_OK
             : EXIT_ASTFRI_WRAPPER_ERROR;
     }
