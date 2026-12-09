@@ -10,8 +10,8 @@ struct AttributeConfig {
     bool charLiteralVal         = true;
     bool stringLiteralVal       = true;
     bool boolLiteralVal         = true;
-    bool binOpOp                = true;
-    bool unaryOpOp              = true;
+    bool binOpOperator          = true;
+    bool unaryOpOperator        = true;
     bool paramVarRefName        = false;
     bool localVarRefName        = false;
     bool memberVarRefName       = false;
@@ -19,6 +19,7 @@ struct AttributeConfig {
     bool classRefName           = false;
     bool functionCallName       = false;
     bool methodCallName         = false;
+    bool namedParamName         = false;
     // Stmt
     bool localVarDefName        = false;
     bool paramVarDefName        = false;
@@ -37,6 +38,7 @@ struct AttributeConfig {
     bool interfaceDefName       = false;
     bool baseInitializerName    = false;
     bool memberInitializerName  = false;
+    bool gotoLabelName          = false;
     // Type
     bool classTypeName          = false;
     bool classTypeScope         = false;

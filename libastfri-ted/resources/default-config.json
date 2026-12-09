@@ -52,6 +52,9 @@
     "MethodCallExpr_DOC":        { "name": "compare names of called methods" },
     "MethodCallExpr":            { "name": false },
 
+    "NamedParamExpr_DOC":        { "name": "compare names of named arguments" },
+    "NamedParamExpr":            { "name": false },
+
 
 
     "LocalVarDefStmt_DOC":       { "name": "compare names of defined local variables" },
@@ -89,6 +92,9 @@
 
     "MemberInitializerStmt_DOC": { "name": "compare names of members in constructor initializer lists" },
     "MemberInitializerStmt":     { "name": false },
+
+    "GotoLabelStmt_DOC":         { "name": "compare names of goto labels" },
+    "GotoLabelStmt":             { "name": false },
 
 
 

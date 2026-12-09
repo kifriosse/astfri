@@ -33,10 +33,10 @@ AttributeConfig Config::read_attributes(const rapidjson::Value& node) {
     retConfig.boolLiteralVal = common::get_bool(boolLiteralExpr, "val");
 
     const rapidjson::Value& binOpExpr = common::get_object(node, "BinOpExpr");
-    retConfig.binOpOp = common::get_bool(binOpExpr, "op");
+    retConfig.binOpOperator = common::get_bool(binOpExpr, "op");
 
     const rapidjson::Value& unaryOpExpr = common::get_object(node, "UnaryOpExpr");
-    retConfig.unaryOpOp = common::get_bool(unaryOpExpr, "op");
+    retConfig.unaryOpOperator = common::get_bool(unaryOpExpr, "op");
 
     const rapidjson::Value& paramVarRefExpr = common::get_object(node, "ParamVarRefExpr");
     retConfig.paramVarRefName = common::get_bool(paramVarRefExpr, "name");
@@ -58,6 +58,9 @@ AttributeConfig Config::read_attributes(const rapidjson::Value& node) {
 
     const rapidjson::Value& methodCallExpr = common::get_object(node, "MethodCallExpr");
     retConfig.methodCallName = common::get_bool(methodCallExpr, "name");
+
+    const rapidjson::Value& namedParamExpr = common::get_object(node, "NamedParamExpr");
+    retConfig.namedParamName = common::get_bool(namedParamExpr, "name");
 
     // Stmt
     const rapidjson::Value& localVarDefStmt = common::get_object(node, "LocalVarDefStmt");
@@ -100,6 +103,9 @@ AttributeConfig Config::read_attributes(const rapidjson::Value& node) {
 
     const rapidjson::Value& memberInitializerStmt = common::get_object(node, "MemberInitializerStmt");
     retConfig.memberInitializerName = common::get_bool(memberInitializerStmt, "name");
+
+    const rapidjson::Value& gotoLabelStmt = common::get_object(node, "GotoLabelStmt");
+    retConfig.gotoLabelName = common::get_bool(gotoLabelStmt, "name");
 
     // Type
     const rapidjson::Value& classType = common::get_object(node, "ClassType");
