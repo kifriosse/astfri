@@ -1,7 +1,7 @@
 #ifndef ASTFRI_TED_IMPL_TED_INDEX_HPP
 #define ASTFRI_TED_IMPL_TED_INDEX_HPP
 
-#include <astfri-ted/impl/NodeReference.hpp>
+#include <astfri/impl/ASTNode.hpp>
 
 #include <vector>
 
@@ -9,7 +9,7 @@ namespace astfri::ted {
 
 struct TedIndex {
     // identifikator pre porovnavanie rovnosti 2 uzlov 
-    std::vector<NodeReference> nodes; // 1 - indexovany
+    std::vector<const astfri::ASTNode*> nodes; // 1 - indexovany
 
     // postorder cislo najlavejsieho listu v podstrome uzla i
     std::vector<int> l; // 1 - indexovany

@@ -2,19 +2,34 @@
 #define ASTFRI_TED_IMPL_TED_NODE_COMPARATOR_HPP
 
 #include <astfri-ted/impl/AttributeConfig.hpp>
-#include <astfri-ted/impl/NodeReference.hpp>
+#include <astfri/impl/ASTNode.hpp>
+#include <astfri/impl/ExprFwd.hpp>
+#include <astfri/impl/StmtFwd.hpp>
+#include <astfri/impl/TypeFwd.hpp>
+
+#include <string>
 
 namespace astfri::ted {
 
 class NodeComparator {
 public:
     explicit NodeComparator(const AttributeConfig& config);
-    bool equal(const NodeReference& a, const NodeReference& b) const;
+    bool equal(const astfri::ASTNode* a, const astfri::ASTNode* b) const;
 
+    
 private:
-    bool equal_expr(const astfri::Expr* a, const astfri::Expr* b) const;
-    bool equal_stmt(const astfri::Stmt* a, const astfri::Stmt* b) const;
-    bool equal_type(const astfri::Type* a, const astfri::Type* b) const;
+    template<typename T>
+    static std::string name_of(const T* node);
+
+    // compares attributes if they are enabled in config with enabled flag
+    template<typename T>
+    static bool attr_equal(bool enabled, const T& a, const T& b);
+
+
+    // compares 2 nodes using attr_equal after casting to T
+    template<typename T> 
+    bool equal_as(const astfri::ASTNode* a, const astfri::ASTNode* b) const;
+
 
     // Expr
     bool equal_attributes(const IntLiteralExpr& a, const IntLiteralExpr& b) const;
@@ -31,6 +46,7 @@ private:
     bool equal_attributes(const ClassRefExpr& a, const ClassRefExpr& b) const;
     bool equal_attributes(const FunctionCallExpr& a, const FunctionCallExpr& b) const;
     bool equal_attributes(const MethodCallExpr& a, const MethodCallExpr& b) const;
+    bool equal_attributes(const NamedParamExpr& a, const NamedParamExpr& b) const;
 
     // Stmt
     bool equal_attributes(const LocalVarDefStmt& a, const LocalVarDefStmt& b) const;
@@ -45,6 +61,7 @@ private:
     bool equal_attributes(const InterfaceDefStmt& a, const InterfaceDefStmt& b) const;
     bool equal_attributes(const BaseInitializerStmt& a, const BaseInitializerStmt& b) const;
     bool equal_attributes(const MemberInitializerStmt& a, const MemberInitializerStmt& b) const;
+    bool equal_attributes(const GotoLabelStmt& a, const GotoLabelStmt& b) const;
 
     // Type
     bool equal_attributes(const ClassType& a, const ClassType& b) const;
