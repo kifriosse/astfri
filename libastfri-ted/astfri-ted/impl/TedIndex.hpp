@@ -8,15 +8,14 @@
 namespace astfri::ted {
 
 struct TedIndex {
-    // identifikator pre porovnavanie rovnosti 2 uzlov 
-    std::vector<const astfri::ASTNode*> nodes; // 1 - indexovany
+    std::vector<const astfri::ASTNode*> nodes; // 1 - indexed
 
-    // postorder cislo najlavejsieho listu v podstrome uzla i
-    std::vector<int> l; // 1 - indexovany
+    // postorder assigned number of the leftmost leaf in sub-tree of the node i
+    std::vector<int> l; // 1 - indexed
     
-    // musia byt v vzostupnom poradi, aby pri vypocte vacsich podstromov
-    // boli uz vypocitane hodnoty v treedist mensich podstromov
-    std::vector<int> keyroots; // 1 - indexovany
+    // these must be in increasing order as to have the smaller subtrees be already calculated
+    // in treedist matrix 
+    std::vector<int> keyroots; // 1 - indexed
 
     int node_count() const;
 };

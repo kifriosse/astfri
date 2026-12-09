@@ -27,14 +27,13 @@ private:
     const Costs m_costs;
     const NodeComparator& m_comparator;
 
-    // treedistance (nema nulte riadky pre prazdne stromy)
+    // treedistance matrix
     std::vector<std::vector<int>> m_td;
 
-    // tato 'matica' forestdistance sa znova pouziva a nikdy necisti
-    // pri kazdom vypocte sa pouziva len ta cast matice,
-    // ktoru treba
+    // this forestdistance matrix is reused across calculations
+    // every calculation uses only a sub-part of the matrix which it needs for efficiency
     //
-    // na nultych indexoch su 'prazdne' lesy
+    // 0th indexes mean forests with 0 nodes
     std::vector<std::vector<int>> m_fd;
 };
 
