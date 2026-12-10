@@ -6,6 +6,7 @@ target_sources(astfri-ted PRIVATE
   astfri-ted/impl/Config.cpp
   astfri-ted/impl/NodeComparator.cpp
   astfri-ted/impl/TedIndexBuilder.cpp
+  astfri-ted/impl/PostOrderVisitorAdapter.cpp
 )
 
 target_sources(astfri-ted
@@ -20,6 +21,7 @@ target_sources(astfri-ted
       astfri-ted/impl/AttributeConfig.hpp
       astfri-ted/impl/NodeComparator.hpp
       astfri-ted/impl/TedIndexBuilder.hpp
+      astfri-ted/impl/PostOrderVisitorAdapter.hpp
 ) 
 
 target_include_directories(astfri-ted PUBLIC
