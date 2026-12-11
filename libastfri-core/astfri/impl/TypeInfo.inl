@@ -15,12 +15,12 @@ bool is_a_impl(ASTNodeType node_type, ASTNodeType parent_type);
 
 
 template<typename T>
-bool is(ASTNode *node) {
+bool is(const ASTNode *node) {
     return as<T>(node) != nullptr;
 }
 
 template<typename B>
-bool is_a(ASTNode *node) {
+bool is_a(const ASTNode *node) {
     return detail::is_a_impl(node->type(), detail::TypeOf<B>::value);
 }
 
@@ -28,6 +28,13 @@ template<typename T>
 T *as(ASTNode *node) {
     return node && node->type() == detail::TypeOf<T>::value
         ? static_cast<T*>(node)
+        : nullptr;
+}
+
+template<typename T>
+const T *as(const ASTNode *node) {
+    return node && node->type() == detail::TypeOf<T>::value
+        ? static_cast<const T*>(node)
         : nullptr;
 }
 

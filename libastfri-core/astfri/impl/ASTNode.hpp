@@ -35,7 +35,7 @@ struct ASTNode {
      * @brief Accepts visitor by calling its corresponding @c visit method.
      * @param visitor Visitor to be accepted.
      */
-    void accept(Visitor &visitor) {
+    void accept(Visitor &visitor) const {
         m_accept_ptr(this, visitor);
     }
 
@@ -56,7 +56,7 @@ protected:
     /**
      * Pointer to a function implementing accept for the this nodes real type.
      */
-    void(*m_accept_ptr)(void*, Visitor&);
+    void(*m_accept_ptr)(const void*, Visitor&);
 };
 
 
@@ -71,8 +71,8 @@ protected:
  */
 #define ASTFRI_ADD_NODE_CONSTRUCTOR(T) inline T::T() {\
     this->m_type = ::astfri::detail::TypeOf<T>::value;\
-    this->m_accept_ptr = +[](void *self, Visitor &visitor){\
-        visitor.visit(*static_cast<T*>(self));\
+    this->m_accept_ptr = +[](const void *self, Visitor &visitor){\
+        visitor.visit(*static_cast<const T*>(self));\
     };\
 }\
 

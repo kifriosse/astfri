@@ -21,7 +21,7 @@ struct ASTNode;
  * @return true iff @p node is @c T.
  */
 template<typename T>
-bool is(ASTNode *node);
+bool is(const ASTNode *node);
 
 
 /**
@@ -30,7 +30,7 @@ bool is(ASTNode *node);
  * @return true iff @p node is-a @c B.
  */
 template<typename B>
-bool is_a(ASTNode *node);
+bool is_a(const ASTNode *node);
 
 
 /**
@@ -41,6 +41,14 @@ bool is_a(ASTNode *node);
 template<typename T>
 T *as(ASTNode *node);
 
+
+/**
+ * @brief Returns @p node casted to @c T iff @p node is @c T, otherwise returns nullptr.
+ * @param node Node to typecast.
+ * @return Typecasted @p node iff @p node is @c T, otherwise nullptr.
+ */
+template<typename T>
+const T *as(const ASTNode *node);
 
 namespace detail {
 

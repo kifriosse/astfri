@@ -31,8 +31,7 @@ TedIndex TedIndexBuilder::build(const astfri::ASTNode& root) {
     TedIndex tedIndex;
     TedIndexVisitor tedIndexVisitor(tedIndex);
 
-    // TODO const_cast not nice
-    const_cast<astfri::ASTNode&>(root).accept(tedIndexVisitor); 
+    root.accept(tedIndexVisitor); 
     tedIndex.keyroots = compute_keyroots(tedIndex.l);
 
     return tedIndex;
