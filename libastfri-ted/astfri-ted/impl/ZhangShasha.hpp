@@ -1,8 +1,8 @@
-#ifndef ASTFRI_TED_ZHANG_SHASHA_HPP
-#define ASTFRI_TED_ZHANG_SHASHA_HPP
+#ifndef ASTFRI_TED_IMPL_ZHANG_SHASHA_HPP
+#define ASTFRI_TED_IMPL_ZHANG_SHASHA_HPP
 
 #include <astfri-ted/impl/TedIndex.hpp>
-#include <astfri-ted/Costs.hpp>
+#include <astfri-ted/impl/Costs.hpp>
 #include <astfri-ted/impl/NodeComparator.hpp>
 
 #include <vector>
@@ -13,7 +13,7 @@ public:
     ZhangShasha(const TedIndex& tedIndex1,
         const TedIndex& tedIndex2,
         Costs costs,
-        NodeComparator& comparator);
+        const NodeComparator& comparator);
     
     int calculate_treedistance();
 

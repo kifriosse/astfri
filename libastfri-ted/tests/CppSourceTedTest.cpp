@@ -1,16 +1,13 @@
 #include "TedTestUtils.hpp"
 
 #include <astfri-cpp/ASTBuilder.hpp>
-#include <astfri/impl/StmtDef.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <sstream>
 #include <string>
 
-// TED on trees produced by the C++ frontend from tiny source snippets.
-//
-// int f(int x) { int y = x + 1; return y; }  gives (14 nodes):
+// int f(int x) { int y = x + 1; return y; } (14 nodes):
 //
 // TranslationUnit
 //   FunctionDefStmt
@@ -18,7 +15,7 @@
 //     ParamVarDefStmt
 //       IntType
 //     CompoundStmt
-//       MultiVarDefStmt          <- C++ wraps every local variable definition
+//       MultiVarDefStmt
 //         LocalVarDefStmt
 //           IntType
 //           BinOpExpr
@@ -74,6 +71,6 @@ TEST_CASE( "C++: inserted dead code costs its node count", "[ted][cpp][deadcode]
             return y;
         }
     )";
-    // int dead = 0;  -> MultiVarDefStmt, LocalVarDefStmt, IntType, IntLiteralExpr
+    // int dead = 0; gives MultiVarDefStmt, LocalVarDefStmt, IntType, IntLiteralExpr
     REQUIRE(compute_ted(load_cpp(original), load_cpp(withDead)) == 4);
 }

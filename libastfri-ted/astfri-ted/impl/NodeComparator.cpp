@@ -1,4 +1,5 @@
 #include <astfri-ted/impl/NodeComparator.hpp>
+#include <astfri/impl/ASTNodeType.hpp>
 #include <astfri/impl/ExprDef.hpp>
 #include <astfri/impl/StmtDef.hpp>
 #include <astfri/impl/TypeDef.hpp>

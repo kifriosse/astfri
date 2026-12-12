@@ -1,10 +1,10 @@
 #ifndef ASTFRI_TED_CONFIG_HPP
 #define ASTFRI_TED_CONFIG_HPP
 
-#include <astfri-ted/Costs.hpp>
+#include <astfri-ted/impl/AttributeConfig.hpp>
+#include <astfri-ted/impl/Costs.hpp>
 #include <astfri/impl/Concepts.hpp>
 #include <rapidjson/document.h>
-#include <astfri-ted/impl/AttributeConfig.hpp>
 
 #include <filesystem>
 
@@ -29,7 +29,7 @@ private:
     static AttributeConfig read_attributes(const rapidjson::Value& node);
 };
 
-static_assert(astfri::detail::IsConfig<astfri::ted::Config, rapidjson::Value>);
+static_assert(astfri::detail::IsConfig<Config, rapidjson::Value>);
 
 } // namespace astfri::ted
 

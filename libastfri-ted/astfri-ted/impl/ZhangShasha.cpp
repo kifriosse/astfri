@@ -1,10 +1,10 @@
-#include <astfri-ted/ZhangShasha.hpp>
+#include <astfri-ted/impl/ZhangShasha.hpp>
 
 #include <algorithm>
 
 namespace astfri::ted {
 
-ZhangShasha::ZhangShasha(const TedIndex& tedIndex1, const TedIndex& tedIndex2, Costs costs, NodeComparator& comparator) :
+ZhangShasha::ZhangShasha(const TedIndex& tedIndex1, const TedIndex& tedIndex2, Costs costs, const NodeComparator& comparator) :
     m_tedIndex1(tedIndex1),
     m_tedIndex2(tedIndex2),
     m_costs(costs),

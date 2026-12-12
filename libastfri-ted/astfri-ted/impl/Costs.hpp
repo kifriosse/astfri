@@ -1,5 +1,5 @@
-#ifndef ASTFRI_TED_COSTS_HPP
-#define ASTFRI_TED_COSTS_HPP
+#ifndef ASTFRI_TED_IMPL_COSTS_HPP
+#define ASTFRI_TED_IMPL_COSTS_HPP
 
 namespace astfri::ted {
 

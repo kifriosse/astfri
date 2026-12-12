@@ -7,14 +7,14 @@ target_sources(astfri-ted PRIVATE
   astfri-ted/impl/NodeComparator.cpp
   astfri-ted/impl/TedIndexBuilder.cpp
   astfri-ted/impl/PostOrderVisitorAdapter.cpp
+  astfri-ted/impl/Ted.cpp
 )
 
 target_sources(astfri-ted
   PUBLIC FILE_SET headers
     TYPE HEADERS
     FILES
-      astfri-ted/Costs.hpp
-      astfri-ted/ZhangShasha.hpp
+      astfri-ted/Ted.hpp
       astfri-ted/Config.hpp
 
       astfri-ted/impl/TedIndex.hpp
@@ -22,6 +22,8 @@ target_sources(astfri-ted
       astfri-ted/impl/NodeComparator.hpp
       astfri-ted/impl/TedIndexBuilder.hpp
       astfri-ted/impl/PostOrderVisitorAdapter.hpp
+      astfri-ted/impl/Costs.hpp
+      astfri-ted/impl/ZhangShasha.hpp
 ) 
 
 target_include_directories(astfri-ted PUBLIC

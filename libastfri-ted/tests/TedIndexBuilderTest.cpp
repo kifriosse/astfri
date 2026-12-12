@@ -1,7 +1,7 @@
 #include "TedTestUtils.hpp"
 
-#include <astfri/impl/ExprDef.hpp>
-#include <astfri/impl/StmtDef.hpp>
+#include <astfri-ted/impl/TedIndexBuilder.hpp>
+#include <astfri/impl/ExprFactory.hpp>
 #include <astfri/impl/StmtFactory.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -11,7 +11,7 @@
 using namespace astfri::ted;
 using namespace astfri::ted::test;
 
-// Index 0 of nodes / l / keyroots is always a filler, so the real data is 1-indexed.
+// Index 0 of nodes / l / keyroots is always a filler, the real data is 1-indexed.
 
 TEST_CASE( "build on a single leaf", "[ted][index]" ) {
     astfri::Expr* a = node("a");

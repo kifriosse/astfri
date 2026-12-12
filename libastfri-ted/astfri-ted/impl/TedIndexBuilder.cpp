@@ -1,9 +1,6 @@
 #include <astfri-ted/impl/TedIndexBuilder.hpp>
-#include <astfri-ted/impl/TedIndex.hpp>
-#include <astfri/impl/ASTNode.hpp>
 
 #include <algorithm>
-#include <vector>
 
 namespace astfri::ted {
 
@@ -54,7 +51,7 @@ std::vector<int> TedIndexBuilder::compute_keyroots(const std::vector<int>& l) {
         keyroots.push_back(i); //   here is the highest postorder number of node that has leftmost of l[i]
     }
     keyroots.push_back(0); // for 1 - indexed filler that will be at the start after reverse
-    std::reverse(keyroots.begin(), keyroots.end());
+    std::reverse(keyroots.begin(), keyroots.end()); // must be ascending
 
     return keyroots;
 }
