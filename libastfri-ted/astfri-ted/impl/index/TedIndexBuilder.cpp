@@ -1,4 +1,4 @@
-#include <astfri-ted/impl/TedIndexBuilder.hpp>
+#include <astfri-ted/impl/index/TedIndexBuilder.hpp>
 
 #include <algorithm>
 

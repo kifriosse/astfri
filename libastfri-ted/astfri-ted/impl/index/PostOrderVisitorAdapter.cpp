@@ -1,4 +1,4 @@
-#include <astfri-ted/impl/PostOrderVisitorAdapter.hpp>
+#include <astfri-ted/impl/index/PostOrderVisitorAdapter.hpp>
 
 namespace astfri::ted {
 

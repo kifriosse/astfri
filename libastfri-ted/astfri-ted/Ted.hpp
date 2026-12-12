@@ -2,7 +2,7 @@
 #define ASTFRI_TED_TED_HPP
 
 #include <astfri-ted/Config.hpp>
-#include <astfri-ted/impl/NodeComparator.hpp>
+#include <astfri-ted/impl/distance/NodeComparator.hpp>
 #include <astfri/impl/ASTNode.hpp>
 #include <astfri/impl/Concepts.hpp>
 

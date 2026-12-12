@@ -1,4 +1,4 @@
-#include <astfri-ted/impl/NodeComparator.hpp>
+#include <astfri-ted/impl/distance/NodeComparator.hpp>
 #include <astfri/impl/ASTNodeType.hpp>
 #include <astfri/impl/ExprDef.hpp>
 #include <astfri/impl/StmtDef.hpp>

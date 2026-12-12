@@ -1,8 +1,8 @@
-#ifndef ASTFRI_TED_IMPL_TED_INDEX_BUILDER_HPP
-#define ASTFRI_TED_IMPL_TED_INDEX_BUILDER_HPP
+#ifndef ASTFRI_TED_IMPL_INDEX_TED_INDEX_BUILDER_HPP
+#define ASTFRI_TED_IMPL_INDEX_TED_INDEX_BUILDER_HPP
 
-#include <astfri-ted/impl/PostOrderVisitorAdapter.hpp>
-#include <astfri-ted/impl/TedIndex.hpp>
+#include <astfri-ted/impl/index/PostOrderVisitorAdapter.hpp>
+#include <astfri-ted/impl/index/TedIndex.hpp>
 #include <astfri/impl/ASTNode.hpp>
 
 #include <vector>

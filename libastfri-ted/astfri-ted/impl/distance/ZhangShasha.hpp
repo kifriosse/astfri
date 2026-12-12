@@ -1,9 +1,9 @@
-#ifndef ASTFRI_TED_IMPL_ZHANG_SHASHA_HPP
-#define ASTFRI_TED_IMPL_ZHANG_SHASHA_HPP
+#ifndef ASTFRI_TED_IMPL_DISTANCE_ZHANG_SHASHA_HPP
+#define ASTFRI_TED_IMPL_DISTANCE_ZHANG_SHASHA_HPP
 
-#include <astfri-ted/impl/TedIndex.hpp>
+#include <astfri-ted/impl/index/TedIndex.hpp>
 #include <astfri-ted/impl/Costs.hpp>
-#include <astfri-ted/impl/NodeComparator.hpp>
+#include <astfri-ted/impl/distance/NodeComparator.hpp>
 
 #include <vector>
 

@@ -1,6 +1,6 @@
 #include <astfri-ted/Ted.hpp>
-#include <astfri-ted/impl/TedIndexBuilder.hpp>
-#include <astfri-ted/impl/ZhangShasha.hpp>
+#include <astfri-ted/impl/index/TedIndexBuilder.hpp>
+#include <astfri-ted/impl/distance/ZhangShasha.hpp>
 
 #include <utility>
 

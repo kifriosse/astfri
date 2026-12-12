@@ -1,6 +1,6 @@
 #include "TedTestUtils.hpp"
 
-#include <astfri-ted/impl/TedIndexBuilder.hpp>
+#include <astfri-ted/impl/index/TedIndexBuilder.hpp>
 #include <astfri/impl/ExprFactory.hpp>
 #include <astfri/impl/StmtFactory.hpp>
 

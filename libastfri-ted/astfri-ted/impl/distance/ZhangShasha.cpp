@@ -1,4 +1,4 @@
-#include <astfri-ted/impl/ZhangShasha.hpp>
+#include <astfri-ted/impl/distance/ZhangShasha.hpp>
 
 #include <algorithm>
 

@@ -1,5 +1,5 @@
-#ifndef ASTFRI_TED_IMPL_TED_NODE_COMPARATOR_HPP
-#define ASTFRI_TED_IMPL_TED_NODE_COMPARATOR_HPP
+#ifndef ASTFRI_TED_IMPL_DISTANCE_NODE_COMPARATOR_HPP
+#define ASTFRI_TED_IMPL_DISTANCE_NODE_COMPARATOR_HPP
 
 #include <astfri-ted/impl/AttributeConfig.hpp>
 #include <astfri/impl/ASTNode.hpp>
