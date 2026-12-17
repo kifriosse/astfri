@@ -15,7 +15,7 @@ class ExprFactory;
 
 
 /**
- * @brief Singleton type factory.
+ * @brief Type factory.
  */
 class TypeFactory {
 public:
@@ -26,7 +26,7 @@ public:
      * @brief Returns the singleton instance.
      * @return Singleton instance.
      */
-    static TypeFactory &get_instance();
+    [[deprecated]] static TypeFactory &get_instance();
 
 public:
     /**
@@ -152,9 +152,9 @@ public:
      */
     void operator=(TypeFactory&& other) = delete;
 
-private:
+public:
     /**
-     * @brief Private deafult constructor.
+     * @brief Deafult constructor.
      */
     TypeFactory() = default;
 

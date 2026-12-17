@@ -5,14 +5,8 @@
 using namespace astfri;
 
 
-TEST_CASE( "TypeFactory - singleton", "[singleton][factory]" ) {
-    auto &factory1 = TypeFactory::get_instance();
-    auto &factory2 = TypeFactory::get_instance();
-    REQUIRE(&factory1 == &factory2);
-}
-
-TEST_CASE( "TypeFactory - singleton types", "[singleton][factory]" ) {
-    auto &factory = TypeFactory::get_instance();
+TEST_CASE( "TypeFactory - flyweights", "[factory]" ) {
+    TypeFactory factory;
 
     SECTION("int") {
         IntType *const node1 = factory.mk_int();
@@ -52,7 +46,7 @@ TEST_CASE( "TypeFactory - singleton types", "[singleton][factory]" ) {
 }
 
 TEST_CASE( "TypeFactory - multiton types", "[multiton][factory]" ) {
-    auto &factory = TypeFactory::get_instance();
+    TypeFactory factory;
 
     SECTION("indirection shared") {
         IntType *const intType = factory.mk_int();

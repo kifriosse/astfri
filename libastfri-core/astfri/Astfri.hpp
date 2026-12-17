@@ -11,8 +11,6 @@
 
 #include <astfri/impl/Visitor.hpp>
 
-#include <astfri/impl/ExprFactory.hpp>
-#include <astfri/impl/StmtFactory.hpp>
-#include <astfri/impl/TypeFactory.hpp>
+#include <astfri/impl/Context.hpp>
 
 #endif

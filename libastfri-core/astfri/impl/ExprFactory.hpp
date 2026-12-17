@@ -15,7 +15,7 @@ namespace astfri {
 
 
 /**
- * @brief Singleton expression factory.
+ * @brief Expression factory.
  */
 class ExprFactory {
 public:
@@ -23,7 +23,7 @@ public:
      * @brief Returns the singleton instance.
      * @return Singleton instance.
      */
-    static ExprFactory& get_instance();
+    [[deprecated]] static ExprFactory& get_instance();
 
 public:
     /**
@@ -250,9 +250,9 @@ public:
      */
     void operator=(ExprFactory&& other) = delete;
 
-private:
+public:
     /**
-     * @brief Private deafult constructor.
+     * @brief Deafult constructor.
      */
     ExprFactory();
 

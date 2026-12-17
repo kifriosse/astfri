@@ -3,9 +3,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 
-TEST_CASE( "StmtFactory is singleton", "[singleton][factory]" ) {
-    astfri::StmtFactory &factory1 = astfri::StmtFactory::get_instance();
-    astfri::StmtFactory &factory2 = astfri::StmtFactory::get_instance();
-    REQUIRE(&factory1 == &factory2);
+TEST_CASE( "StmtFactory - flyweights", "[factory]" ) {
+    // TODO implement tests for flyweights -- shared stateles nodes here
+    REQUIRE(true);
 }
 

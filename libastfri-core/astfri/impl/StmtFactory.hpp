@@ -16,7 +16,7 @@ namespace astfri {
 class TypeFactory;
 
 /**
- * @brief Singleton statement factory.
+ * @brief Statement factory.
  */
 class StmtFactory {
 public:
@@ -24,7 +24,7 @@ public:
      * @brief Returns the singleton instance.
      * @return Singleton instance.
      */
-    static StmtFactory& get_instance();
+    [[deprecated]] static StmtFactory& get_instance();
 
 public:
     LocalVarDefStmt *mk_local_var_def(std::string name, Type *type, Expr *initializer);
@@ -172,9 +172,9 @@ public:
      */
     StmtFactory& operator=(StmtFactory&& other) = delete;
 
-private:
+public:
     /**
-     * @brief Private default constructor.
+     * @brief Default constructor.
      */
     StmtFactory();
 

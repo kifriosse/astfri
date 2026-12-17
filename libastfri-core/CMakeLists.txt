@@ -1,6 +1,7 @@
 add_library(astfri-core)
 
 target_sources(astfri-core PRIVATE
+  astfri/impl/Context.cpp
   astfri/impl/ExprFactory.cpp
   astfri/impl/Scope.cpp
   astfri/impl/StmtFactory.cpp
@@ -16,6 +17,7 @@ target_sources(astfri-core
       astfri/Astfri.hpp
       astfri/impl/ASTNode.hpp
       astfri/impl/Concepts.hpp
+      astfri/impl/Context.hpp
       astfri/impl/ExprDef.hpp
       astfri/impl/ExprFactory.hpp
       astfri/impl/ExprFwd.hpp
