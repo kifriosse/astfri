@@ -214,6 +214,17 @@ astfri::LambdaCallExpr* AstFriDeSerializer::deserialize_lambda_call_expr(rapidjs
     return this->expressionMaker_.mk_lambda_call(lambda, std::move(arguments));
 }
 
+astfri::BaseExpr* AstFriDeSerializer::deserialize_base_expr() {
+    return this->expressionMaker_.mk_base();
+}
+
+astfri::NamedParamExpr* AstFriDeSerializer::deserialize_named_param_expr(rapidjson::Value& value) {
+    return this->expressionMaker_.mk_named(
+        value["name"].GetString(),
+        this->resolve_expr(value["expr"])
+    );
+}
+
 astfri::ThisExpr* AstFriDeSerializer::deserialize_this_expr() {
     return this->expressionMaker_.mk_this();
 }
@@ -298,6 +309,10 @@ astfri::Expr* AstFriDeSerializer::resolve_expr(rapidjson::Value& value) {
         return this->deserialize_class_ref_expr(value);
     case astfri_deserialize::LambdaCallExpr:
         return this->deserialize_lambda_call_expr(value);
+    case astfri_deserialize::BaseExpr:
+        return this->deserialize_base_expr();
+    case astfri_deserialize::NamedParamExpr:
+        return this->deserialize_named_param_expr(value);
     }
     return expressionMaker_.mk_unknown();
 }
@@ -319,9 +334,14 @@ astfri::Type* AstFriDeSerializer::resolve_type(rapidjson::Value& value) {
     case astfri_deserialize::VoidType:
         return this->typeMaker_.mk_void();
     case astfri_deserialize::UserType:
+    case astfri_deserialize::ClassType:
         return this->typeMaker_.mk_class(value["name"].GetString(), {});
     case astfri_deserialize::IndirectionType:
         return this->typeMaker_.mk_indirect(this->resolve_type(value["indirect"]));
+    case astfri_deserialize::InterfaceType:
+        return this->typeMaker_.mk_interface(value["name"].GetString(), {});
+    case astfri_deserialize::IncompleteType:
+        return this->typeMaker_.mk_incomplete(value["name"].GetString());
     case astfri_deserialize::UnknownType:
         return this->typeMaker_.mk_unknown();
     case astfri_deserialize::DynamicType:
@@ -395,6 +415,16 @@ astfri::Stmt* AstFriDeSerializer::resolve_stmt(rapidjson::Value& value) {
         return this->deserialize_default_case_stmt(value);
     case astfri_deserialize::InterfaceDefStmt:
         return this->deserialize_interface_def_stmt(value);
+    case astfri_deserialize::ForEachStmt:
+        return this->deserialize_for_each_stmt(value);
+    case astfri_deserialize::TryStmt:
+        return this->deserialize_try_stmt(value);
+    case astfri_deserialize::CatchStmt:
+        return this->deserialize_catch_stmt(value);
+    case astfri_deserialize::SelfInitializerStmt:
+        return this->deserialize_self_initializer_stmt(value);
+    case astfri_deserialize::MemberInitializerStmt:
+        return this->deserialize_member_initializer_stmt(value);
     }
 
     return this->statementMaker_.mk_uknown();
@@ -435,10 +465,28 @@ astfri::MemberVarDefStmt* AstFriDeSerializer::deserialize_member_var_def_stmt(
     astfri::Type* type = this->resolve_type(value["type"]);
     astfri::Expr* initializer
         = value["initializer"].IsNull() ? nullptr : this->resolve_expr(value["initializer"]);
-    astfri::AccessModifier modifier = accessModMapping.find(value["access"].GetString())->second;
+    
+    auto accessIt = accessModMapping.find(value["access"].GetString());
+    if (accessIt == accessModMapping.end()) {
+        throw std::runtime_error("Invalid access modifier in MemberVarDefStmt");
+    }
 
-    return this->statementMaker_
-        .mk_member_var_def(std::move(value["name"].GetString()), type, initializer, modifier, astfri::Staticity::NonStatic);
+    astfri::Staticity staticity = astfri::Staticity::NonStatic;
+    if (value.HasMember("staticity")) {
+        auto staticIt = staticityMapping.find(value["staticity"].GetString());
+        if (staticIt == staticityMapping.end()) {
+            throw std::runtime_error("Invalid staticity in MemberVarDefStmt");
+        }
+        staticity = staticIt->second;
+    }
+
+    return this->statementMaker_.mk_member_var_def(
+        value["name"].GetString(),
+        type,
+        initializer,
+        accessIt->second,
+        staticity
+    );
 }
 
 astfri::FunctionDefStmt* AstFriDeSerializer::deserialize_function_def_stmt(rapidjson::Value& value
@@ -461,17 +509,40 @@ astfri::MethodDefStmt* AstFriDeSerializer::deserialize_method_def_stmt(
     rapidjson::Value& value,
     astfri::UserTypeDefStmt* owner
 ) {
-    std::string name                      = value["name"].GetString();
-    astfri::FunctionDefStmt* functDefStmt = this->deserialize_function_def_stmt(value);
-    astfri::AccessModifier accessMod = accessModMapping.find(value["access"].GetString())->second;
-    return this->statementMaker_.mk_method_def(
-        owner,
-        functDefStmt,
-        accessMod,
-        strcmp(value["virtual"].GetString(), "yes") == 0 ? astfri::Virtuality::Virtual
-                                                         : astfri::Virtuality::NotVirtual,
-        astfri::Staticity::NonStatic
-    );
+    auto accessIt = accessModMapping.find(value["access"].GetString());
+    if (accessIt == accessModMapping.end()) {
+        throw std::runtime_error("Invalid access modifier in MethodDefStmt");
+    }
+
+    astfri::FunctionDefStmt* functDefStmt = nullptr;
+    astfri::Virtuality virtuality = astfri::Virtuality::NotVirtual;
+    astfri::Staticity staticity = astfri::Staticity::NonStatic;
+
+    if (value.HasMember("func")) {
+        functDefStmt = this->deserialize_function_def_stmt(value["func"]);
+        if (value.HasMember("virtuality")) {
+            auto virtIt = virtualityMapping.find(value["virtuality"].GetString());
+            if (virtIt == virtualityMapping.end()) {
+                throw std::runtime_error("Invalid virtuality in MethodDefStmt");
+            }
+            virtuality = virtIt->second;
+        }
+
+        if (value.HasMember("staticity")) {
+            auto staticIt = staticityMapping.find(value["staticity"].GetString());
+            if (staticIt == staticityMapping.end()) {
+                throw std::runtime_error("Invalid staticit in MethodDefStmt");
+            }
+            staticity = staticIt->second;
+        }
+    } else {
+        functDefStmt = this->deserialize_function_def_stmt(value);
+        virtuality = strcmp(value["virtual"].GetString(), "yes") == 0
+                        ? astfri::Virtuality::Virtual
+                        : astfri::Virtuality::NotVirtual;
+    }
+
+    return this->statementMaker_.mk_method_def(owner, functDefStmt, accessIt->second, virtuality, staticity);
 }
 
 astfri::GenericParam* AstFriDeSerializer::deserialize_generic_param(rapidjson::Value& value) {
@@ -484,8 +555,12 @@ astfri::GenericParam* AstFriDeSerializer::deserialize_generic_param(rapidjson::V
 
 astfri::ClassDefStmt* AstFriDeSerializer::deserialize_class_def_stmt(rapidjson::Value& value) {
 
+    std::string className = value.HasMember("type")
+        ? value["type"]["name"].GetString()
+        : value["name"].GetString();
+
     astfri::ClassDefStmt* classDefStmt = this->statementMaker_.mk_class_def(
-        std::move(value["name"].GetString()),
+        className,
         astfri::mk_scope()
     );
 
@@ -516,7 +591,17 @@ astfri::ClassDefStmt* AstFriDeSerializer::deserialize_class_def_stmt(rapidjson::
     // if the root of JSON file was Translation unit ,all InterfaceDefStmts should already be
     // resolved
     for (auto& interf : value["interfaces"].GetArray()) {
-        std::string name = interf.GetString();
+        std::string name;
+        if (interf.IsString()) {
+            name = interf.GetString();
+        } else {
+            name = interf.HasMember("type")
+                ? interf["type"]["name"].GetString()
+                : interf["name"].GetString();
+        }
+
+        classDefStmt->interfaceTypes.push_back(this->typeMaker_.mk_interface(name, {}));
+
         auto it          = nameWithInterfaceDefStmtMapping_.find(name);
         // if interface isnt among resolved interfaces create naked interface only with name and add
         // it among resolved interfaces
@@ -531,7 +616,9 @@ astfri::ClassDefStmt* AstFriDeSerializer::deserialize_class_def_stmt(rapidjson::
     }
 
     for (auto& base : value["bases"].GetArray()) {
-        std::string name = base.GetString();
+        std::string name = base.IsObject() ? base["name"].GetString() : base.GetString();
+
+        classDefStmt->baseTypes.push_back(this->typeMaker_.mk_class(name, {}));
         auto it          = nameWithClassDefStmtMapping_.find(name);
         // if class mentioned among base classes isnt resolved yet ,do nothing except for create
         // record in unresolvedClassDefStmt map and add this classDefStmt among classDefStmts which
@@ -541,6 +628,15 @@ astfri::ClassDefStmt* AstFriDeSerializer::deserialize_class_def_stmt(rapidjson::
         }
         else {
             classDefStmt->bases.push_back(it->second);
+        }
+    }
+
+    if (value.HasMember("incompleteBases")) {
+        for (auto& incompleteBase : value["incompleteBases"].GetArray()) {
+            std::string name = incompleteBase.IsObject()
+                ? incompleteBase["name"].GetString()
+                : incompleteBase.GetString();
+            classDefStmt->incompleteBases.push_back(this->typeMaker_.mk_incomplete(name));
         }
     }
 
@@ -578,9 +674,15 @@ astfri::IfStmt* AstFriDeSerializer::deserialize_if_stmt(rapidjson::Value& value)
 }
 
 astfri::SwitchStmt* AstFriDeSerializer::deserialize_switch_stmt(rapidjson::Value& value) {
+    
+    if (value.HasMember("body")) {
+        astfri::Expr* expr = this->resolve_expr(value["expr"]);
+        astfri::CompoundStmt* body = this->deserialize_compound_stmt(value["body"]);
+        return this->statementMaker_.mk_switch(expr, body);
+    }
+    
     astfri::Expr* swichEntry = this->resolve_expr(value["entry"]);
     std::vector<astfri::CaseStmt*> cases;
-
     for (auto& caze : value["cases"].GetArray()) {
         cases.push_back(astfri::as<astfri::CaseStmt>(this->resolve_stmt(caze)));
     }
@@ -589,14 +691,18 @@ astfri::SwitchStmt* AstFriDeSerializer::deserialize_switch_stmt(rapidjson::Value
 }
 
 astfri::CaseStmt* AstFriDeSerializer::deserialize_case_stmt(rapidjson::Value& value) {
-
+    const char* exprsKey = value.HasMember("expressions") ? "expressions" : "exprs";
     std::vector<astfri::Expr*> expressions;
-    for (auto& expr : value["expressions"].GetArray()) {
+    for (auto& expr : value[exprsKey].GetArray()) {
         expressions.push_back(this->resolve_expr(expr));
     }
-    astfri::Stmt* body = this->resolve_stmt(value["body"]);
 
-    return this->statementMaker_.mk_case(std::move(expressions), body);
+    if (value.HasMember("body")) {
+        astfri::Stmt* body = this->resolve_stmt(value["body"]);
+        return this->statementMaker_.mk_case(std::move(expressions), body);
+    }
+
+    return this->statementMaker_.mk_case(std::move(expressions));
 }
 
 astfri::WhileStmt* AstFriDeSerializer::deserialize_while_stmt(rapidjson::Value& value) {
@@ -624,7 +730,8 @@ astfri::ForStmt* AstFriDeSerializer::deserialize_for_stmt(rapidjson::Value& valu
 }
 
 astfri::ThrowStmt* AstFriDeSerializer::deserialize_throw_stmt(rapidjson::Value& value) {
-    return this->statementMaker_.mk_throw(this->resolve_expr(value["expression"]));
+    astfri::Expr* expr = value["expression"].IsNull() ? nullptr : this->resolve_expr(value["expression"]);
+    return this->statementMaker_.mk_throw(expr);
 }
 
 astfri::UnknownStmt* AstFriDeSerializer::deserialize_unknown_stmt() {
@@ -653,11 +760,19 @@ astfri::TranslationUnit* AstFriDeSerializer::deserialize_translation_unit(rapidj
         globals.push_back(this->deserialize_global_var_def_stmt(global));
     }
 
+    std::vector<astfri::Stmt*> content;
+    if (value.HasMember("content") && value["content"].IsArray()) {
+        for (auto& stmt : value["content"].GetArray()) {
+            content.push_back(this->resolve_stmt(stmt));
+        }
+    }
+
     astfri::TranslationUnit* tu = this->statementMaker_.mk_translation_unit();
     tu->classes                 = std::move(clasdeses);
     tu->functions               = std::move(functions);
     tu->globals                 = std::move(globals);
     tu->interfaces              = std::move(interfaces);
+    tu->content = std::move(content);
     return tu;
 }
 
@@ -675,11 +790,29 @@ astfri::ConstructorDefStmt* AstFriDeSerializer::deserialize_constructor_def_stmt
         initStmts.push_back(this->deserialize_base_initializer_stmt(baseInitStmt));
     }
     astfri::CompoundStmt* body = this->deserialize_compound_stmt(value["body"]);
-    astfri::AccessModifier accessModifier
-        = accessModMapping.find(value["access"].GetString())->second;
+    auto accessIt = accessModMapping.find(value["access"].GetString());
+    if (accessIt == accessModMapping.end()) {
+        throw std::runtime_error("Invalid access modifier in ConstructorDefStmt");
+    }
 
-    return this->statementMaker_
-        .mk_constructor_def(owner, std::move(params), std::move(initStmts), body, accessModifier);
+    astfri::ConstructorDefStmt* ctor = this->statementMaker_
+        .mk_constructor_def(owner, std::move(params), std::move(initStmts), body, accessIt->second);
+
+    if (value.HasMember("selfInitializers")) {
+        for (auto& selfInit : value["selfInitializers"].GetArray()) {
+            ctor->selfInitializers.push_back(this->deserialize_self_initializer_stmt(selfInit));
+        }
+    }
+
+    if (value.HasMember("memberInitializers")) {
+        for (auto& memberInit : value["memberInitializers"].GetArray()) {
+            ctor->memberInitializers.push_back(
+                this->deserialize_member_initializer_stmt(memberInit)
+            );
+        }
+    }
+
+    return ctor;
 }
 
 astfri::DestructorDefStmt* AstFriDeSerializer::deserialize_destructor_def_stmt(
@@ -711,10 +844,11 @@ astfri::BaseInitializerStmt* AstFriDeSerializer::deserialize_base_initializer_st
         arguments.push_back(this->resolve_expr(arg));
     }
 
-    return this->statementMaker_.mk_base_initializer(
-        astfri::TypeFactory::get_instance().mk_class(value["base"].GetString(), {}),
-        std::move(arguments)
-    );
+    astfri::ClassType* baseType = value.HasMember("type")
+        ? astfri::as<astfri::ClassType>(this->resolve_type(value["type"]))
+        : this->typeMaker_.mk_class(value["base"].GetString(), {});
+
+    return this->statementMaker_.mk_base_initializer(baseType, std::move(arguments));
 }
 
 astfri::BreakStmt* AstFriDeSerializer::deserialize_break_stmt() {
@@ -727,17 +861,27 @@ astfri::ContinueStmt* AstFriDeSerializer::deserialize_continue_stmt() {
 
 astfri::DefaultCaseStmt* AstFriDeSerializer::deserialize_default_case_stmt(rapidjson::Value& value
 ) {
-    return this->statementMaker_.mk_default_case(this->resolve_stmt(value["body"]));
+    if (value.HasMember("body")) {
+        return this->statementMaker_.mk_default_case(this->resolve_stmt(value["body"]));
+    }
+
+    return this->statementMaker_.mk_default_case();
 }
 
 astfri::InterfaceDefStmt* AstFriDeSerializer::deserialize_interface_def_stmt(rapidjson::Value& value
 ) {
+    std::string interfaceName = value.HasMember("type")
+        ? value["type"]["name"].GetString()
+        : value["name"].GetString();
 
     astfri::InterfaceDefStmt* interfDefStmt
-        = this->statementMaker_.mk_interface_def(std::move(value["name"].GetString()), {});
+        = this->statementMaker_.mk_interface_def(interfaceName, {});
 
     for (auto& base : value["bases"].GetArray()) {
-        std::string name = base.GetString();
+        std::string name = base.IsObject() ? base["name"].GetString() : base.GetString();
+
+        interfDefStmt->baseTypes.push_back(this->typeMaker_.mk_interface(name, {}));
+
         auto it          = nameWithInterfaceDefStmtMapping_.find(name);
         if (it == nameWithInterfaceDefStmtMapping_.end()) {
             unresolvedInterfaceDefStmts_[name].push_back(interfDefStmt);
@@ -757,6 +901,61 @@ astfri::InterfaceDefStmt* AstFriDeSerializer::deserialize_interface_def_stmt(rap
 
     nameWithInterfaceDefStmtMapping_[interfDefStmt->type->name] = interfDefStmt;
     return interfDefStmt;
+}
+
+astfri::ForEachStmt* AstFriDeSerializer::deserialize_for_each_stmt(rapidjson::Value& value) {
+    astfri::LocalVarDefStmt* var = this->deserialize_local_var_def_stmt(value["var"]);
+    astfri::Expr* container      = this->resolve_expr(value["container"]);
+    astfri::Stmt* body           = this->resolve_stmt(value["body"]);
+
+    return this->statementMaker_.mk_for_each(var, container, body);
+}
+
+astfri::CatchStmt* AstFriDeSerializer::deserialize_catch_stmt(rapidjson::Value& value) {
+    astfri::LocalVarDefStmt* param
+        = value["param"].IsNull() ? nullptr : this->deserialize_local_var_def_stmt(value["param"]);
+    astfri::Stmt* body = this->resolve_stmt(value["body"]);
+
+    return this->statementMaker_.mk_catch(param, body);
+}
+
+astfri::TryStmt* AstFriDeSerializer::deserialize_try_stmt(rapidjson::Value& value) {
+    astfri::Stmt* body = this->resolve_stmt(value["body"]);
+    astfri::Stmt* finallyBody
+        = (! value.HasMember("finally_body") || value["finally_body"].IsNull())
+            ? nullptr
+            : this->resolve_stmt(value["finally_body"]);
+    std::vector<astfri::CatchStmt*> catches;
+    for (auto& catchStmt : value["catches"].GetArray()) {
+        catches.push_back(this->deserialize_catch_stmt(catchStmt));
+    }
+
+    return this->statementMaker_.mk_try(body, finallyBody, std::move(catches));
+}
+
+astfri::SelfInitializerStmt* AstFriDeSerializer::deserialize_self_initializer_stmt(
+    rapidjson::Value& value
+) {
+    const char* argsKey = value.HasMember("arguments") ? "arguments" : "args";
+    std::vector<astfri::Expr*> arguments;
+    for (auto& arg : value[argsKey].GetArray()) {
+        arguments.push_back(this->resolve_expr(arg));
+    }
+
+    return this->statementMaker_.mk_self_initializer(std::move(arguments));
+}
+
+astfri::MemberInitializerStmt* AstFriDeSerializer::deserialize_member_initializer_stmt(
+    rapidjson::Value& value
+) {
+    astfri::MemberVarDefStmt* member = this->deserialize_member_var_def_stmt(value["member"]);
+    const char* argsKey              = value.HasMember("arguments") ? "arguments" : "args";
+    std::vector<astfri::Expr*> arguments;
+    for (auto& arg : value[argsKey].GetArray()) {
+        arguments.push_back(this->resolve_expr(arg));
+    }
+
+    return this->statementMaker_.mk_member_initializer(member, std::move(arguments));
 }
 
 void AstFriDeSerializer::resolve_class_def_stmts() {

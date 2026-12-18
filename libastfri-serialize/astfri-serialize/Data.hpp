@@ -32,7 +32,9 @@ enum ExprNodeType {
     NewExpr,
     DeleteExpr,
     ClassRefExpr,
-    LambdaCallExpr
+    LambdaCallExpr,
+    BaseExpr,
+    NamedParamExpr
 };
 
 enum StmtNodeType {
@@ -63,7 +65,12 @@ enum StmtNodeType {
     BreakStmt,
     ContinueStmt,
     DefaultCaseStmt,
-    InterfaceDefStmt
+    InterfaceDefStmt,
+    ForEachStmt,
+    TryStmt,
+    CatchStmt,
+    SelfInitializerStmt,
+    MemberInitializerStmt
 };
 
 inline std::unordered_map<std::string, ExprNodeType> strToExprMapping = {
@@ -89,7 +96,9 @@ inline std::unordered_map<std::string, ExprNodeType> strToExprMapping = {
     {"NewExpr",             NewExpr            },
     {"DeleteExpr",          DeleteExpr         },
     {"ClassRefExpr",        ClassRefExpr       },
-    {"LambdaCallExpr",      LambdaCallExpr     }
+    {"LambdaCallExpr",      LambdaCallExpr     },
+    {"BaseExpr", BaseExpr},
+    {"NamedParamExpr", NamedParamExpr}
 };
 
 inline std::unordered_map<std::string, StmtNodeType> strToStmtMapping = {
@@ -120,7 +129,12 @@ inline std::unordered_map<std::string, StmtNodeType> strToStmtMapping = {
     {"BreakStmt",           BreakStmt          },
     {"ContinueStmt",        ContinueStmt       },
     {"DefaultCaseStmt",     DefaultCaseStmt    },
-    {"InterfaceDefStmt",    InterfaceDefStmt   }
+    {"InterfaceDefStmt",    InterfaceDefStmt   },
+    {"ForEachStmt", ForEachStmt},
+    {"TryStmt", TryStmt},
+    {"CatchStmt", CatchStmt},
+    {"SelfInitializerStmt", SelfInitializerStmt},
+    {"MemberInitializerStmt", MemberInitializerStmt}
 };
 
 inline std::unordered_map<std::string, astfri::BinOpType> binOpTypeMapping = {
@@ -182,7 +196,10 @@ enum Types {
     UserType,
     IndirectionType,
     UnknownType,
-    DynamicType
+    DynamicType,
+    ClassType,
+    InterfaceType,
+    IncompleteType
 };
 
 inline std::unordered_map<std::string, Types> strToTypeMapping = {
@@ -194,16 +211,33 @@ inline std::unordered_map<std::string, Types> strToTypeMapping = {
     {"UserType",        UserType       },
     {"IndirectionType", IndirectionType},
     {"UnknownType",     UnknownType    },
-    {"DynamicType",     DynamicType    }
+    {"DynamicType",     DynamicType    },
+    {"ClassType", ClassType},
+    {"InterfaceType", InterfaceType},
+    {"IncompleteType", IncompleteType}
 };
 
 } // namespace astfri_deserialize
 
 inline std::unordered_map<std::string, astfri::AccessModifier> accessModMapping = {
-    {"private",   astfri::AccessModifier::Private  },
-    {"public",    astfri::AccessModifier::Public   },
-    {"protected", astfri::AccessModifier::Protected},
-    {"internal",  astfri::AccessModifier::Internal }
+    {"UNINITIALIZED", astfri::AccessModifier::UNINITIALIZED},
+    {"private",       astfri::AccessModifier::Private      },
+    {"public",        astfri::AccessModifier::Public       },
+    {"protected",     astfri::AccessModifier::Protected    },
+    {"internal",      astfri::AccessModifier::Internal     }
+};
+
+inline std::unordered_map<std::string, astfri::Virtuality> virtualityMapping = {
+    {"UNINITIALIZED", astfri::Virtuality::UNINITIALIZED},
+    {"NotVirtual",    astfri::Virtuality::NotVirtual   },
+    {"Virtual",       astfri::Virtuality::Virtual      },
+    {"PureVirtual",   astfri::Virtuality::PureVirtual  }
+};
+
+inline std::unordered_map<std::string, astfri::Staticity> staticityMapping = {
+    {"UNINITIALIZED", astfri::Staticity::UNINITIALIZED},
+    {"NonStatic",     astfri::Staticity::NonStatic    },
+    {"Static",        astfri::Staticity::Static       }
 };
 
 #endif

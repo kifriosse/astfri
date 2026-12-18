@@ -59,6 +59,8 @@ private:
     astfri::UnknownExpr* deserialize_unknown_expr();
     astfri::ClassRefExpr* deserialize_class_ref_expr(rapidjson::Value& value);
     astfri::LambdaCallExpr* deserialize_lambda_call_expr(rapidjson::Value& value);
+    astfri::BaseExpr* deserialize_base_expr();
+    astfri::NamedParamExpr* deserialize_named_param_expr(rapidjson::Value& value);
 
     astfri::Stmt* resolve_stmt(rapidjson::Value& value);
 
@@ -99,6 +101,11 @@ private:
     astfri::ContinueStmt* deserialize_continue_stmt();
     astfri::DefaultCaseStmt* deserialize_default_case_stmt(rapidjson::Value& value);
     astfri::InterfaceDefStmt* deserialize_interface_def_stmt(rapidjson::Value& value);
+    astfri::ForEachStmt* deserialize_for_each_stmt(rapidjson::Value& value);
+    astfri::TryStmt* deserialize_try_stmt(rapidjson::Value& value);
+    astfri::CatchStmt* deserialize_catch_stmt(rapidjson::Value& value);
+    astfri::SelfInitializerStmt* deserialize_self_initializer_stmt(rapidjson::Value& value);
+    astfri::MemberInitializerStmt* deserialize_member_initializer_stmt(rapidjson::Value& value);
 
     astfri::Type* deserialize_type(rapidjson::Value& value);
     astfri::Type* resolve_type(rapidjson::Value& value);
