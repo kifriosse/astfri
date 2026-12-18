@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astfri-python"
+version = "0.1.0"
+description = "Python frontend for ASTFRI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+astfri-python = "astfri_python.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["astfri_python*"]
+
+[tool.basedpyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.11"
+exclude = ["**/__pycache__", ".venv", ".git"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = ["__pycache__", ".venv", ".git"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
